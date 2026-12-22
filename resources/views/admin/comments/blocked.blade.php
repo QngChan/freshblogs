@@ -1,0 +1,8 @@
+@extends('layouts.admin')
+
+@section('title', 'Engellenen yorumlar · Fresh Blogs')
+
+@section('content')
+<div class="flex flex-wrap items-end justify-between gap-4"><div><p class="text-sm font-medium text-[#0b6e4f]">Otomatik denetim</p><h1 class="mt-2 text-4xl font-semibold tracking-[-0.05em]">Engellenen yorumlar</h1></div><a href="{{ route('admin.comments.index') }}" class="text-sm font-semibold text-[#0b6e4f]">Yorum yönetimine dön</a></div>
+<div class="mt-8 grid gap-4">@forelse ($attempts as $attempt)<article class="rounded-3xl border border-black/10 bg-white p-5"><div class="flex flex-wrap justify-between gap-3"><div><p class="font-semibold">{{ $attempt->user?->name ?? 'Silinmiş kullanıcı' }} · {{ $attempt->post?->title ?? 'Silinmiş yazı' }}</p><p class="mt-1 text-xs text-[#6e6e73]">{{ implode(', ', $attempt->matched_categories ?? []) }} · {{ $attempt->created_at?->format('d.m.Y H:i') }}</p></div><span class="rounded-full bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-700">{{ $attempt->status }}</span></div><p class="mt-4 rounded-2xl bg-[#f5f5f7] p-4 text-sm leading-6">{{ $attempt->body }}</p>@if ($attempt->status === 'pending')<form method="POST" action="{{ route('admin.comment-moderation.review', $attempt) }}" class="mt-4">@csrf<button class="rounded-full bg-[#0b6e4f] px-4 py-2 text-xs font-semibold text-white">İncelendi olarak işaretle</button></form>@endif</article>@empty<p class="rounded-3xl border border-black/10 bg-white p-6 text-sm text-[#6e6e73]">Bekleyen denetim kaydı yok.</p>@endforelse</div><div class="mt-6">{{ $attempts->links() }}</div>
+@endsection

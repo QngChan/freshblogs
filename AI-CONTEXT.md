@@ -1,0 +1,130 @@
+# Fresh Blogs — Kalıcı Geliştirme Günlüğü
+
+Bu dosya, Codex/agent oturumları arasında kalıcı devir-teslim notudur. Her çalışma turunda yapılan değişiklikler, alınan kararlar, doğrulama sonuçları ve açık işler güncellenmelidir. Yeni oturum önce bu dosyayı, sonra `AGENTS.md` ve `PROJE-SURECI.md` dosyalarını okumalıdır.
+
+## Proje özeti
+
+- Ürün adı: Fresh Blogs.
+- Konu: teknoloji, tasarım ve üretkenlik odaklı; Reddit benzeri blog akışı.
+- Görsel kimlik: Apple esintili, içerik öncelikli, minimalist feed; landing ve auth ekranlarında hafif CSS 3D/GSAP katmanları.
+- Backend: Laravel 13, PHP 8.5, MySQL.
+- Görünür sayfalar: Blade + Tailwind CSS 4 + Vite.
+- React/TypeScript: yalnızca izole tarayıcı etkileşimlerinde kullanılabilir.
+- Ürün dili: Türkçe.
+
+## Kalıcı kurallar
+
+- Her kullanıcı yazı oluşturabilir.
+- Yazı yaşam döngüsü: `draft`, `published`, `archived`.
+- Yazma işlemleri server-authoritative, kullanıcıya scoped ve CSRF korumalı olmalı.
+- Yeni visible route sayfaları Blade olmalı; Inertia/React sayfası eklenmemeli.
+- Yeni frontend route çağrıları gerektiğinde Wayfinder kullanılmalı.
+- Mevcut bağımlılıklar onay olmadan değiştirilmemeli.
+- PHP dosyalarından sonra `vendor/bin/pint --format agent` çalıştırılmalı.
+- Davranış değişikliklerinde ilgili Pest feature testleri eklenmeli.
+- Üst seviye teslim dosyaları: `README.md`, `PROJE-SURECI.md`, `database/freshblogs.sql`, seed verileri ve örnek hesaplar.
+
+## Tamamlanan işler
+
+### Temel ürün ve Blade dönüşümü
+
+- Fresh Blogs marka adı ve Türkçe ürün dili uygulandı.
+- Public landing, login/register, feed, post detail, editor, account, settings ve admin ekranları Blade olarak düzenlendi.
+- Apple esintili görsel sistem, responsive layout, açık/koyu tema ve reduced-motion yaklaşımı uygulandı.
+- Landing/auth ekranlarına hafif CSS 3D görsel katmanları eklendi.
+- ZIP projesinin eski Laravel 9/Mix/AdminLTE frontend yaklaşımı taşınmadı.
+
+### İçerik ve kullanıcı özellikleri
+
+- Her kullanıcı için post oluşturma ve sahiplik politikaları.
+- Draft/published/archived post yaşam döngüsü.
+- Kategoriler, post görselleri ve çoklu görsel yükleme.
+- Yorumlar, yanıtlar, yorum/post reaksiyonları ve en iyi yanıt.
+- GIF yorum desteği ve GIF dosyalarının public disk üzerinde saklanması.
+- Yorum raporlama, moderasyon filtreleri ve `comment_moderation_attempts` kayıtları.
+- Kaydetme, okuma geçmişi, takip, yazar profilleri, RSS, arşiv/trend, canlı arama ve anketler.
+- Otomatik taslak, yazı önizleme, içindekiler ve okuma deneyimi.
+- İletişim mesajları ve kullanıcının kendi mesaj/yorum geçmişi ekranları.
+
+### Auth, güvenlik ve yönetim
+
+- Laravel Fortify auth, 2FA ve passkey altyapısı.
+- Blade hesap ayarları, görünüm/güvenlik ekranları ve açık oturum yönetimi.
+- Admin/content manager yetkilendirmesi.
+- Admin post/kategori/yorum/moderasyon/duyuru/iletişim yönetimi.
+- Bakım modu, site ayarları ve özel 403/404/419/429/500 hata ekranları.
+- Activity log ve exception log kayıt/yönetim ekranları.
+
+### Web Push
+
+- Kurulu paket: `minishlink/web-push` 11.0.1.
+- `web_push_subscriptions.subscription` JSON alanı ve server-side subscription endpoint’i.
+- VAPID ayarları: `WEBPUSH_SUBJECT`, `WEBPUSH_PUBLIC_KEY`, `WEBPUSH_PRIVATE_KEY`.
+- `WebPushService`, `SendAnnouncementPush` queued job ve `notifications:send-push` Artisan komutu.
+- Scheduler: `routes/console.php` içinde her dakika push komutu.
+- `public/sw.js` service worker ve `resources/js/web-push.js` izole browser interaction.
+- Bildirimler sayfasında tarayıcı bildirimlerini açma düğmesi.
+
+### Teslim ve doğrulama
+
+- `database/freshblogs.sql` yeni migration alanlarıyla güncellendi.
+- `README.md`, `PROJE-SURECI.md` ve `AGENTS.md` güncellendi.
+- Son doğrulama: 48 test, 155 assertion başarılı.
+- `vendor/bin/pint --format agent` başarılı.
+- `php artisan view:cache --no-interaction` başarılı.
+- `npm.cmd run types:check` başarılı.
+- `npm.cmd run build` başarılı.
+
+## Mevcut durum ve bilinen engel
+
+- Projenin `.env` dosyası MySQL `freshblogs` veritabanını kullanıyor.
+- MySQL/XAMPP servisi son kontrolde kapalıydı; doğrudan `php artisan migrate` bağlantı reddi verdi.
+- Pest testleri SQLite bellek veritabanında migration'ları çalıştırarak başarılı oldu.
+- MySQL servisi açıldıktan sonra çalıştırılması gereken komutlar:
+
+```bash
+php artisan migrate --seed --no-interaction
+php artisan queue:work
+php artisan schedule:work
+```
+
+## Sonraki işler
+
+1. MySQL/XAMPP servisi açıldığında gerçek veritabanında migration ve seed çalıştırmak.
+2. `.env` içine gerçek VAPID anahtarlarını ekleyip tarayıcı push akışını manuel test etmek.
+3. Admin duyurusu oluşturup queue worker üzerinden gerçek bildirim gönderimini doğrulamak.
+4. Gerekiyorsa landing/feed/auth ekranlarını kullanıcı geri bildirimine göre görsel olarak inceltmek.
+5. Her yeni değişiklikten sonra bu günlüğün “Değişiklik günlüğü” bölümüne kayıt eklemek.
+
+## Değişiklik günlüğü
+
+### 2026-12-22 — Fourmeta düzenleme turu
+
+- Marketing Blade görünümü Fourmeta referansındaki yapıya yaklaştırıldı: üstte sade logo/menü, büyük editoryal hero, slogan yanında popüler yazılar paneli ve tam genişlikte kapak rayı.
+- Kapak rayı iki kopyalı CSS marquee olarak sürekli sağdan sola akıyor; her kapak doğrudan ilgili `posts.show` rotasına gidiyor. Yazının kendi kapağı varsa Storage URL kullanılıyor, yoksa editoryal Unsplash fallback görseli gösteriliyor.
+- Hero altına canlı blog araması eklendi. `LiveSearchController` üzerinden başlık/özet sonuçları AJAX ile gösteriliyor ve form gönderimi feed aramasına devam ediyor.
+- Fourmeta renk dili için marketing paleti siyah/krem/turuncuya geçirildi; konu bölümü en çok kullanılan kategorileri pill olarak gösteriyor.
+- GSAP gecikse veya engellense bile hero reveal ve kapak hareketinin çalışması için CSS motion fallback eklendi. Video oynatma da muted `play()` fallback'iyle yeniden deneniyor; reduced-motion tercihi korunuyor.
+- Doğrulama tamamlandı: Pint başarılı, Blade view cache başarılı, `npm.cmd run types:check` başarılı, `npm.cmd run build` başarılı ve Pest 48/48 test - 155 assertion başarılı.
+
+### 2026-12-22
+
+- Landing hero slogan yanına CSS tabanlı Fresh Blogs maskotu eklendi; mouse/pointer hareketini GSAP ile yumuşak takip ediyor, gözleri pointer yönüne bakıyor ve reduced-motion'da statik kalıyor. Alt konu şeridi iki eş grup ile kesintisiz sağdan sola sonsuz marquee animasyonuna dönüştürüldü.
+- Fourmeta referanslı landing yeniden tasarlandı: video hero, büyük tipografi, GSAP scroll reveal, marquee, sürüklenebilir featured post track, gerçek metrikler, editoryal statement ve CTA eklendi. Dış medya için Pexels/Unsplash kaynakları kullanıldı; Fourmeta varlıkları kopyalanmadı.
+- Blade ekranlarındaki sabit açık tema renkleri için ortak dark appearance override katmanı eklendi; kart, border, divider, yardımcı metin, input arka planı ve hover yüzeyleri dark modda okunabilir hale getirildi.
+- Ana sayfanın `public/index.php` değil, `/` rotası üzerinden `resources/views/marketing/home.blade.php` olduğu netleştirildi. `public/index.php` Laravel'in zorunlu teknik giriş dosyası olarak korunuyor.
+- `public/index.php` eksik olduğu için `php artisan serve` hatası düzeltildi; Laravel standart public bootstrap dosyası geri eklendi.
+- Kalıcı agent context dosyası oluşturuldu.
+- Bu dosyanın her turda güncellenmesi AGENTS kurallarına eklendi.
+- Web Push subscription JSON alanı, VAPID service, queue job, scheduler command, service worker ve bildirim UI tamamlandı.
+- Web Push ve baseline özellikleri için feature testleri eklendi.
+- SQL export ve teslim dokümanları güncellendi.
+- Final doğrulama: 48/48 test, 155 assertion; Pint, Blade cache, TypeScript ve production build başarılı.
+
+## Yeni oturum başlangıç kontrol listesi
+
+- [ ] Bu dosyayı oku.
+- [ ] `AGENTS.md` ve `PROJE-SURECI.md` dosyalarını oku.
+- [ ] `php artisan route:list --except-vendor` ile mevcut rotaları kontrol et.
+- [ ] Son değişikliklerden sonra test/build durumunu doğrula.
+- [ ] Yapılan her değişikliği bu dosyanın günlüğüne ekle.

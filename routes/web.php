@@ -1,0 +1,115 @@
+<?php
+
+use App\Http\Controllers\AccountDataController;
+use App\Http\Controllers\Admin\ActivityLogController;
+use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\CommentManagementController;
+use App\Http\Controllers\Admin\ContactMessageController as AdminContactMessageController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ExceptionLogController;
+use App\Http\Controllers\Admin\ModerationController;
+use App\Http\Controllers\Admin\PostManagementController;
+use App\Http\Controllers\Admin\SiteSettingController;
+use App\Http\Controllers\AnnouncementController;
+use App\Http\Controllers\ArchiveController;
+use App\Http\Controllers\AuthorController;
+use App\Http\Controllers\BookmarkController;
+use App\Http\Controllers\CommentController;
+use App\Http\Controllers\ContactMessageController;
+use App\Http\Controllers\FeedController;
+use App\Http\Controllers\FollowController;
+use App\Http\Controllers\LiveSearchController;
+use App\Http\Controllers\MarketingController;
+use App\Http\Controllers\PollController;
+use App\Http\Controllers\PostController;
+use App\Http\Controllers\PostReactionController;
+use App\Http\Controllers\ReadingHistoryController;
+use App\Http\Controllers\ReadingListController;
+use App\Http\Controllers\RssController;
+use App\Http\Controllers\SessionManagementController;
+use App\Http\Controllers\WebPushSubscriptionController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', MarketingController::class)->name('home');
+Route::view('about', 'marketing.about')->name('about');
+Route::view('maintenance', 'maintenance')->name('maintenance');
+Route::get('feed', [FeedController::class, 'index'])->name('feed');
+Route::get('feed/load-more', [FeedController::class, 'loadMore'])->name('feed.load-more');
+Route::get('rss.xml', [RssController::class, 'index'])->name('rss');
+Route::get('search/posts', LiveSearchController::class)->name('search.posts');
+Route::get('archive', [ArchiveController::class, 'index'])->name('archive');
+Route::get('trending', fn () => redirect()->route('feed', ['sort' => 'hot']))->name('trending');
+Route::get('posts/{post:slug}', [PostController::class, 'show'])->name('posts.show');
+Route::get('authors/{user}', [AuthorController::class, 'show'])->name('authors.show');
+Route::post('posts/{post}/reaction', [PostReactionController::class, 'toggle'])->middleware(['auth', 'throttle:30,1'])->name('posts.reaction');
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('dashboard', [FeedController::class, 'index'])->name('dashboard');
+    Route::get('write', [PostController::class, 'create'])->name('posts.create');
+    Route::post('write', [PostController::class, 'store'])->name('posts.store');
+    Route::get('write/{post}/edit', [PostController::class, 'edit'])->name('posts.edit');
+    Route::put('write/{post}', [PostController::class, 'update'])->name('posts.update');
+    Route::delete('write/{post}', [PostController::class, 'destroy'])->name('posts.destroy');
+    Route::post('posts/{post}/comments', [CommentController::class, 'store'])->middleware('throttle:10,1')->name('comments.store');
+    Route::put('comments/{comment}', [CommentController::class, 'update'])->name('comments.update');
+    Route::delete('comments/{comment}', [CommentController::class, 'destroy'])->name('comments.destroy');
+    Route::post('comments/{comment}/reaction', [CommentController::class, 'react'])->middleware('throttle:30,1')->name('comments.reaction');
+    Route::post('comments/{comment}/report', [CommentController::class, 'report'])->middleware('throttle:5,1')->name('comments.report');
+    Route::post('comments/{comment}/best', [CommentController::class, 'markBest'])->name('comments.best');
+    Route::post('posts/{post}/bookmark', [BookmarkController::class, 'toggle'])->name('bookmarks.toggle');
+    Route::post('posts/{post}/reading-history', [ReadingHistoryController::class, 'store'])->name('reading-history.store');
+    Route::post('polls/{poll}/vote', [PollController::class, 'vote'])->name('polls.vote');
+    Route::get('notifications', [AnnouncementController::class, 'index'])->name('notifications.index');
+    Route::get('notifications/unread-count', [AnnouncementController::class, 'unreadCount'])->name('notifications.unread-count');
+    Route::get('saved', [ReadingListController::class, 'bookmarks'])->name('reading.saved');
+    Route::get('history', [ReadingListController::class, 'history'])->name('reading.history');
+    Route::get('account/export', [AccountDataController::class, 'export'])->name('account.export');
+    Route::get('account/sessions', [SessionManagementController::class, 'index'])->name('account.sessions');
+    Route::delete('account/sessions/{sessionId}', [SessionManagementController::class, 'destroy'])->name('account.sessions.destroy');
+    Route::post('notifications/{announcement}/read', [AnnouncementController::class, 'read'])->name('notifications.read');
+    Route::post('notifications/{announcement}/dismiss', [AnnouncementController::class, 'dismiss'])->name('notifications.dismiss');
+    Route::delete('notifications/{announcement}', [AnnouncementController::class, 'destroy'])->name('notifications.destroy');
+    Route::post('push-subscriptions', [WebPushSubscriptionController::class, 'store'])->name('push-subscriptions.store');
+    Route::delete('push-subscriptions', [WebPushSubscriptionController::class, 'destroy'])->name('push-subscriptions.destroy');
+    Route::post('authors/{user}/follow', [FollowController::class, 'toggle'])->name('authors.follow');
+    Route::get('contact', [ContactMessageController::class, 'create'])->name('contact.create');
+    Route::post('contact', [ContactMessageController::class, 'store'])->name('contact.store');
+    Route::get('account/comments', [CommentController::class, 'accountComments'])->name('account.comments');
+    Route::get('account/messages', [ContactMessageController::class, 'messages'])->name('account.messages');
+});
+
+Route::middleware(['auth', 'content.manager'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('posts', [PostManagementController::class, 'index'])->name('posts.index');
+    Route::delete('posts/{post}', [PostManagementController::class, 'destroy'])->name('posts.destroy');
+    Route::get('categories', [AdminCategoryController::class, 'index'])->name('categories.index');
+    Route::post('categories', [AdminCategoryController::class, 'store'])->name('categories.store');
+    Route::delete('categories/{category}', [AdminCategoryController::class, 'destroy'])->name('categories.destroy');
+    Route::get('moderation/reports', [ModerationController::class, 'index'])->name('moderation.reports.index');
+    Route::put('moderation/reports/{report}', [ModerationController::class, 'update'])->name('moderation.reports.update');
+    Route::get('comments', [CommentManagementController::class, 'index'])->name('comments.index');
+    Route::get('comments/blocked', [CommentManagementController::class, 'blocked'])->name('comments.blocked');
+    Route::post('comments/{comment}/visibility', [CommentManagementController::class, 'toggleVisibility'])->name('comments.visibility');
+    Route::put('comments/{comment}', [CommentManagementController::class, 'update'])->name('comments.update');
+    Route::delete('comments/{comment}', [CommentManagementController::class, 'destroy'])->name('comments.destroy');
+    Route::post('comment-moderation/{attempt}/review', [CommentManagementController::class, 'reviewBlocked'])->name('comment-moderation.review');
+    Route::post('comment-reports/{report}/resolve', [CommentManagementController::class, 'resolveReport'])->name('comment-reports.resolve');
+});
+
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('settings', [SiteSettingController::class, 'edit'])->name('settings.edit');
+    Route::get('activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
+    Route::get('logs', [ExceptionLogController::class, 'index'])->name('logs.index');
+    Route::get('logs/{log}', [ExceptionLogController::class, 'show'])->name('logs.show');
+    Route::post('logs/{log}/resolve', [ExceptionLogController::class, 'resolve'])->name('logs.resolve');
+    Route::post('logs/{log}/reopen', [ExceptionLogController::class, 'reopen'])->name('logs.reopen');
+    Route::delete('logs/{log}', [ExceptionLogController::class, 'destroy'])->name('logs.destroy');
+    Route::put('settings', [SiteSettingController::class, 'update'])->name('settings.update');
+    Route::get('announcements', [AdminAnnouncementController::class, 'index'])->name('announcements.index');
+    Route::post('announcements', [AdminAnnouncementController::class, 'store'])->name('announcements.store');
+    Route::get('contact-messages', [AdminContactMessageController::class, 'index'])->name('contact-messages.index');
+    Route::put('contact-messages/{contactMessage}', [AdminContactMessageController::class, 'update'])->name('contact-messages.update');
+});
+
+require __DIR__.'/settings.php';
