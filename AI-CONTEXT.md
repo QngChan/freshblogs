@@ -153,3 +153,25 @@ php artisan schedule:work
 - [ ] `php artisan route:list --except-vendor` ile mevcut rotaları kontrol et.
 - [ ] Son değişikliklerden sonra test/build durumunu doğrula.
 - [ ] Yapılan her değişikliği bu dosyanın günlüğüne ekle.
+
+## 2026-12-22 — Kullanıcı dashboard tasarım spec'i
+
+- Giriş sonrası merkezi kullanıcı kontrol paneli için onaylanan tasarım `docs/superpowers/specs/2026-12-22-user-dashboard-design.md` dosyasına yazıldı.
+- Dashboard kapsamı: keşfet önizlemesi, kullanıcının yazı istatistikleri ve son yazıları, mesajlar, bildirimler, aktif oturum ve hızlı işlemler.
+- Mevcut ayrı sayfalar korunacak; `/dashboard` bu sayfaların kullanıcıya özel özet merkezi olacak.
+- Spec self-review tamamlandı; TODO/TBD veya kapsam çelişkisi bulunmuyor.
+- Spec commit'i: `089d3ec` (`docs: define user dashboard design`).
+- Kullanıcı spec dosyasını gözden geçirip uygulama aşamasını onaylamalı.
+
+## 2026-12-22 — Okuma modu yenilemesi
+
+- Post detay sayfasındaki basit genişlik toggle'ı yerine odaklı okuma durumu eklendi.
+- Sabit üst ilerleme rayı, yüzen okuma araç çubuğu, yüzde göstergesi ve Escape ile çıkış eklendi.
+- Dar/dengeli/geniş içerik genişliği ve küçük/standart/büyük yazı boyutu tercihleri localStorage ile korunuyor.
+- Masaüstü ve mobil toolbar stilleri, koyu tema uyumu ve reduced-motion desteği eklendi.
+- Doğrulama: `php artisan view:cache --no-interaction`, `npm.cmd run types:check` ve `npm.cmd run build` başarılı.
+
+### Mevcut durum ve sonraki adım
+
+- Okuma modu kodu `resources/views/posts/show.blade.php`, stil katmanı `resources/css/app.css` içinde.
+- Kullanıcı tarafından manuel tarayıcı görsel kontrolü bekleniyor; PHP veya veritabanı değişikliği yapılmadı.
