@@ -98,6 +98,15 @@ php artisan schedule:work
 
 ## Değişiklik günlüğü
 
+### 2026-12-22 — Demo veri seti
+
+- Normal `DatabaseSeeder` akışı korunarak ayrı `demo:seed` Artisan komutu eklendi. Varsayılanlar: 1000 demo kullanıcısı, 1000 post, 5000 top-level yorum, 5000 yanıt ve post izlenmesine göre ağırlıklı post beğenileri.
+- `DemoDataSeeder` gerçekçi Türkçe teknoloji/tasarım/üretkenlik içerik kataloğundan yayınlanmış yazılar üretiyor; demo verileri `demo-*`/`demo.%` isim alanıyla ayrıştırılıyor.
+- `DemoCoverDownloader`, Unsplash kaynak havuzunu önbelleğe alıp ImageMagick ile 500 ayrı `storage/app/public/posts/covers/*.webp` dosyası üretti. `--covers-only` mevcut veriyi yeniden oluşturmadan kapakları tamamlar.
+- Yeniden üretim koruması eklendi: mevcut demo veri varken `--fresh` olmadan komut başarısız olur; `--fresh` yalnızca demo kullanıcı/post/kategori kapsamını temizler.
+- `DemoDataCommandTest` ile küçük dataset, tekrar üretim koruması ve reaksiyon/yorum/yanıt ilişkileri test edildi.
+- Gerçek MySQL veritabanında bekleyen migration tamamlandı ve demo veri üretimi başarıyla tamamlandı; 500 WebP kapak doğrulandı.
+
 ### 2026-12-22 — Giphy yorum entegrasyonu tasarım aşaması
 
 - Kullanıcı kapsamı yalnızca yorumlar ve yanıtlar olarak netleştirdi; yazı kapağı ve yazı içi GIF kapsam dışında.

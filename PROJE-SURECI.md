@@ -26,13 +26,24 @@ Auth, yazı/kategori/görsel yönetimi, taslak-yayın-arşiv yaşam döngüsü, 
 
 Ek olarak takip, yazar profilleri, RSS, canlı arama, arşiv/trend, kaydedilenler, okuma geçmişi, veri export'u, KVKK çerez bandı, anketler, otomatik taslak, admin istatistikleri, etkinlik günlüğü, 2FA, açık oturum yönetimi ve erişilebilirlik iyileştirmeleri eklendi.
 
+## Demo veri üretimi
+
+`demo:seed` komutu normal `DatabaseSeeder` akışından ayrı tutulur. Varsayılan çalışmada 1000 demo kullanıcısı, 1000 yayınlanmış ve Türkçe içerikli post, post izlenme/beğeni dağılımı, 5000 yorum, 5000 yanıt ve 500 WebP kapak oluşturulur. Yüksek izlenmeli yazılar ağırlıklı olarak daha fazla yorum alır.
+
+```bash
+php artisan demo:seed --fresh
+php artisan demo:seed --covers-only --covers=500
+```
+
+Komut tekrar çalıştırılırken veri kaybını önlemek için mevcut demo veri seti varsa `--fresh` ister. Sadece SQLite/test gibi ağ erişimi olmayan ortamlarda `--skip-covers` ile veri tabanı seti oluşturulabilir.
+
 ## Web Push akışı
 
 VAPID anahtarları `WEBPUSH_SUBJECT`, `WEBPUSH_PUBLIC_KEY` ve `WEBPUSH_PRIVATE_KEY` ile yapılandırılır. Kullanıcı bildirim ekranından service worker aboneliği oluşturur. Admin duyurusu push olarak işaretlendiğinde `SendAnnouncementPush` kuyruğa alınır. Zamanı gelen duyurular `notifications:send-push` komutuyla ve scheduler üzerinden gönderilir. Kuyruk için `php artisan queue:work`, scheduler için `php artisan schedule:work` çalıştırılmalıdır.
 
 ## Teslim doğrulaması
 
-- [x] 48 feature test ve 155 assertion başarılı.
+- [x] 50 feature test ve 162 assertion başarılı.
 - [x] `vendor/bin/pint --format agent` başarılı.
 - [x] `php artisan view:cache --no-interaction` başarılı.
 - [x] `npm.cmd run types:check` başarılı.

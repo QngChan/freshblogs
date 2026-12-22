@@ -21,6 +21,24 @@ Fresh Blogs, Reddit benzeri sıralanabilir akış deneyimine sahip; teknoloji, t
 
 Alternatif olarak `database/freshblogs.sql` dosyası yalnızca veritabanı şemasını içe aktarmak için kullanılabilir. Uygulama tablolarını ve örnek verileri oluşturmanın önerilen yolu migration ve seeder komutudur.
 
+## Demo veri seti
+
+Normal `db:seed` akışını ağırlaştırmamak için büyük demo veri seti ayrı bir komutla üretilir:
+
+```bash
+php artisan demo:seed --fresh
+```
+
+Bu komut 1000 demo kullanıcısı, 1000 gerçekçi Türkçe teknoloji/tasarım/üretkenlik yazısı, her yazı için ağırlıklı izlenme ve beğeni verisi, 5000 yorum, 5000 yanıt ve 500 WebP kapak görseli üretir. Demo hesapların parolası `password` değeridir.
+
+Kapakları veriyi yeniden oluşturmadan tamamlamak için:
+
+```bash
+php artisan demo:seed --covers-only --covers=500
+```
+
+Yalnızca veritabanı verisini oluşturmak için `--skip-covers` kullanılabilir. Mevcut demo verisini silip yeniden üretmek için `--fresh` zorunludur.
+
 ## Örnek hesaplar
 
 Seeder aşağıdaki hesapları oluşturur. Tüm hesapların parolası `password` değeridir:
