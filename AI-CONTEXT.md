@@ -163,6 +163,30 @@ php artisan schedule:work
 - Spec commit'i: `089d3ec` (`docs: define user dashboard design`).
 - Kullanıcı spec dosyasını gözden geçirip uygulama aşamasını onaylamalı.
 
+## 2026-12-22 — Kullanıcı dashboard uygulaması
+
+- `/dashboard` artık `UserDashboardController` üzerinden kişiselleştirilmiş Blade kontrol merkezi render ediyor; giriş sonrası Fortify home yolu korunuyor.
+- Dashboard'a kullanıcı istatistikleri (yazılar, yayınlananlar, görüntülenmeler, beğeniler, yorumlar), son yazılar, keşfet önizlemesi, bildirimler, mesajlar ve aktif oturum özeti eklendi.
+- Kullanıcıya özel sorgularda `auth()->user()` kapsamı, eager loading, sınırlı önizleme listeleri ve aggregate count/sum kullanıldı; admin `/admin` paneli değiştirilmedi.
+- Beğeni istatistiği yalnızca `up` reaksiyonlarını sayacak şekilde server-side filtrelendi.
+- Responsive ve açık/koyu tema uyumlu `resources/views/dashboard/index.blade.php` oluşturuldu.
+- `DashboardFeatureTest` ile misafir yönlendirmesi, dashboard render'ı, istatistik özeti ve özel veri izolasyonu kapsandı.
+- Doğrulama: Pint, Blade cache, TypeScript, Vite build ve Pest başarılı — 53 test, 173 assertion.
+
+### Mevcut durum ve sonraki adım
+
+- Uygulama kodu ve dashboard görünümü hazır; manuel tarayıcı kontrolüyle gerçek demo verisi üzerinde görsel inceleme yapılabilir.
+- Git çalışma ağacında bu uygulama turuna ait değişiklikler mevcut; commit/push kullanıcı talimatına göre ayrıca yapılabilir.
+
+## 2026-12-22 — Uygulama sidebar ve siyah/beyaz tema
+
+- Giriş yapılmış uygulama sayfalarında üst navigasyon kaldırıldı; `layouts/fresh.blade.php` içine masaüstü sabit sidebar ve mobil yatay menü eklendi.
+- Sidebar; dashboard, keşfet, yazı oluşturma, okuma listesi, yorumlar, mesajlar, bildirimler, oturumlar, ayarlar, tema değişimi ve çıkış bağlantılarını içeriyor.
+- Marketing ana sayfasının üst menüsü korunuyor; sidebar yalnızca authenticated uygulama kabuğunda gösteriliyor.
+- Uygulama taban renkleri açık temada beyaz zemin/siyah metin, koyu temada siyah zemin/beyaz metin olarak güncellendi. Yeşil renk yalnızca marka vurgusunda bırakıldı.
+- Dashboard içindeki eski tekrar eden menü kaldırıldı ve içerik sidebar sonrası tek ana kolon olarak düzenlendi.
+- Doğrulama: Blade cache, dashboard testi, Pint, TypeScript, Vite build ve Pest başarılı — 53 test, 173 assertion.
+
 ## 2026-12-22 — Okuma modu yenilemesi
 
 - Post detay sayfasındaki basit genişlik toggle'ı yerine odaklı okuma durumu eklendi.
@@ -175,3 +199,23 @@ php artisan schedule:work
 
 - Okuma modu kodu `resources/views/posts/show.blade.php`, stil katmanı `resources/css/app.css` içinde.
 - Kullanıcı tarafından manuel tarayıcı görsel kontrolü bekleniyor; PHP veya veritabanı değişikliği yapılmadı.
+
+## 2026-12-22 — Yetkili güvenlik ve yönerge incelemesi
+
+- `yönerge web-1-2.docx` okunarak sınav gereksinimleri güvenlik bulgularından ayrıldı: temel kullanıcı/yönetim özellikleri, bakım modu, push, Türkçe arayüz, migration/seeder/README/SQL teslimi ve savunmada açıklanabilirlik zorunlu.
+- Statik incelemede CSRF, temel rol middleware'leri, post/comment sahiplik politikaları, request doğrulamaları ve Blade HTML escaping kontrolleri genel olarak mevcut bulundu.
+- Kritik teslim/güvenlik bulgusu: `.env` dosyası `.gitignore` içinde olmasına rağmen Git tarafından izleniyor; geçmişte de commit edilmiş. Dosyada `APP_KEY`, `APP_DEBUG=true` ve Giphy API anahtarı bulunuyor. Anahtarlar rotate edilmeli, `.env` geçmişten çıkarılmalı ve üretimde debug kapatılmalı.
+- RSS herkese açıkken `resources/views/feed/rss.blade.php` yazar e-posta adresini yayınlıyor; gizlilik için kaldırılmalı.
+- `CommentController::store()` moderasyon kontrolü yapıyor ancak `CommentController::update()` ve admin yorum güncellemesi aynı kontrolü çalıştırmıyor; temiz bir yorum sonradan yasaklı içeriğe çevrilebiliyor.
+- Reaksiyon, bookmark, okuma geçmişi ve anket oy endpoint'leri postun yayınlanmış olduğunu doğrulamıyor; tahmin edilen ID ile taslak/arşiv postlara kullanıcı verisi yazılabiliyor.
+- Public arama/feed pagination için üst sınır ve throttle yok; uzun sorgular ve yüksek sayfa değerleri kaynak tüketimi riski taşıyor. Takip, anket ve bazı diğer kullanıcı yazma endpoint'lerinde de throttle yok.
+- Fortify'de email verification özelliği etkin değil ve `User` `MustVerifyEmail` uygulamıyor; buna karşın bazı ayarlar `verified` middleware'i altında. Yeni kayıt olan doğrulanmamış kullanıcı parola değişimi/hesap silme/güvenlik ekranlarına erişemiyor.
+- `database/freshblogs.sql` 31 tablo DDL'i içeriyor ancak `INSERT` içermiyor; yönergenin “veritabanının dışa aktarılmış SQL'i” beklentisi için öğretmenle şema-only export'un yeterli olup olmadığı netleştirilmeli.
+- Doğrulama: `php artisan test --compact` 53 test / 173 assertion başarılı; `npm.cmd run types:check` başarılı; `npm.cmd run build` başarılı; `vendor/bin/pint --dirty --format agent` başarılı; migration status tamamlandı. `composer audit` ağ/Packagist bağlantısı olmadığı için çalışmadı; PHPStan komutu PATH'te yok.
+
+### Açık sonraki işler
+
+1. `.env` ve commit geçmişini temizleyip APP_KEY/Giphy anahtarlarını rotate etmek.
+2. Yorum update/admin update için ortak moderasyon doğrulaması eklemek ve gizli post yazma endpoint'lerini yayın durumu ile sınırlamak.
+3. RSS'ten e-posta kaldırmak; arama/feed ve yazma endpoint'lerine uygun throttle/input limitleri eklemek.
+4. Email verification kararını netleştirip ya Fortify email verification'ı etkinleştirmek ya da `verified` middleware'ini bu akıştan kaldırmak.

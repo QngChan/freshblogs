@@ -28,6 +28,7 @@ use App\Http\Controllers\ReadingHistoryController;
 use App\Http\Controllers\ReadingListController;
 use App\Http\Controllers\RssController;
 use App\Http\Controllers\SessionManagementController;
+use App\Http\Controllers\UserDashboardController;
 use App\Http\Controllers\WebPushSubscriptionController;
 use Illuminate\Support\Facades\Route;
 
@@ -45,7 +46,7 @@ Route::get('authors/{user}', [AuthorController::class, 'show'])->name('authors.s
 Route::post('posts/{post}/reaction', [PostReactionController::class, 'toggle'])->middleware(['auth', 'throttle:30,1'])->name('posts.reaction');
 
 Route::middleware(['auth'])->group(function () {
-    Route::get('dashboard', [FeedController::class, 'index'])->name('dashboard');
+    Route::get('dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
     Route::get('write', [PostController::class, 'create'])->name('posts.create');
     Route::post('write', [PostController::class, 'store'])->name('posts.store');
     Route::get('write/{post}/edit', [PostController::class, 'edit'])->name('posts.edit');
