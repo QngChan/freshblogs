@@ -98,6 +98,13 @@ php artisan schedule:work
 
 ## Değişiklik günlüğü
 
+### 2026-12-22 — Giphy yorum entegrasyonu tasarım aşaması
+
+- Kullanıcı kapsamı yalnızca yorumlar ve yanıtlar olarak netleştirdi; yazı kapağı ve yazı içi GIF kapsam dışında.
+- Onaylanan tasarım `docs/superpowers/specs/2026-12-22-giphy-comment-picker-design.md` dosyasına yazıldı.
+- Tasarım; resmi Giphy Web SDK, Blade üzerinde izole picker JavaScript'i, mevcut local GIF fallback'i, `giphy_id` doğrulaması, erişilebilir modal, attribution ve feature testlerini kapsıyor.
+- Spec self-review tamamlandı; TODO/TBD veya kapsam çelişkisi bulunmuyor. Kullanıcı spec dosyasını gözden geçirip uygulama planına geçişi onaylamalı.
+
 ### 2026-12-22 — Fourmeta düzenleme turu
 
 - Marketing Blade görünümü Fourmeta referansındaki yapıya yaklaştırıldı: üstte sade logo/menü, büyük editoryal hero, slogan yanında popüler yazılar paneli ve tam genişlikte kapak rayı.
