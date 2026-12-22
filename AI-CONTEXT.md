@@ -98,6 +98,15 @@ php artisan schedule:work
 
 ## Değişiklik günlüğü
 
+### 2026-12-22 — Giphy picker düzeltmesi ve local GIF kaldırma
+
+- Yorum/yanıt Blade formu yeniden düzenlendi; local dosya input'u kaldırıldı ve yalnızca resmi `@giphy/js-fetch-api` + `@giphy/js-components` picker akışı kullanılıyor.
+- `resources/js/giphy-comment-picker.js` eklendi: modal, arama/trend grid'i, GIF seçimi, önizleme, kapatma davranışı ve `Powered by GIPHY` attribution içeriyor.
+- `StoreCommentRequest` local `gif` alanını `prohibited` yapıyor; `CommentController` yeni local dosya kaydetmiyor ve Giphy ID doğrulamasını sürdürüyor.
+- Kayıtlı yorum/yanıt GIF'leri Giphy media URL'si üzerinden render ediliyor; mevcut legacy `gif_path` kolonu veri kaybını önlemek için şemada bırakıldı fakat artık kullanılmıyor.
+- `@giphy/js-components@5.13.0` ve `@giphy/js-fetch-api@5.8.0` eklendi; Giphy anahtarı `.env`/`config/services.php` üzerinden aktarılıyor.
+- Baseline testleri Giphy yorumunu ve local GIF reddini kapsayacak şekilde güncellendi. Doğrulama: 51 test, 164 assertion, Pint, Blade cache, TypeScript ve Vite build başarılı.
+
 ### 2026-12-22 — Demo veri seti
 
 - Normal `DatabaseSeeder` akışı korunarak ayrı `demo:seed` Artisan komutu eklendi. Varsayılanlar: 1000 demo kullanıcısı, 1000 post, 5000 top-level yorum, 5000 yanıt ve post izlenmesine göre ağırlıklı post beğenileri.

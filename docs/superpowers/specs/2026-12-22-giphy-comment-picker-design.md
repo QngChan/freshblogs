@@ -41,6 +41,10 @@ Giphy entegrasyonu yalnızca yazı yorumları ve yorum yanıtları için kullan�
 - Feature test: kaydedilen Giphy GIF'i yorum görünümünde render edilir.
 - Doğrulama: Pint, ilgili Pest testleri, Blade cache, TypeScript kontrolü ve Vite build.
 
+## Tasarım güncellemesi — local GIF kaldırıldı
+
+Kullanıcının son kararıyla local GIF yükleme akışı tamamen kaldırılmıştır. Yorum ve yanıt formlarında yalnızca Giphy picker bulunur; `gif` alanı backend'de `prohibited` olarak doğrulanır. Giphy erişimi başarısız olduğunda hata gösterilir, local dosya fallback'i sunulmaz. Legacy `gif_path` kolonu mevcut eski verileri bozmamak için şemada tutulur ancak yeni akışta kullanılmaz.
+
 ## Referans
 
 - [GIPHY Web SDK](https://developers.giphy.com/docs/sdk/web/)

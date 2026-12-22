@@ -15,6 +15,7 @@ export default defineConfig({
                 'resources/js/passkey-register.js',
                 'resources/js/web-push.js',
                 'resources/js/marketing-home.js',
+                'resources/js/giphy-comment-picker.js',
             ],
             refresh: true,
             fonts: [

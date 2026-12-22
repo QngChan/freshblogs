@@ -15,7 +15,7 @@ class Comment extends Model
 
     protected $fillable = [
         'post_id', 'user_id', 'parent_id', 'quoted_comment_id', 'body',
-        'gif_path', 'giphy_id', 'status', 'is_best',
+        'giphy_id', 'status', 'is_best',
     ];
 
     protected function casts(): array

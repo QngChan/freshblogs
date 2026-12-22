@@ -41,4 +41,8 @@ return [
         'private_key' => env('WEBPUSH_PRIVATE_KEY'),
     ],
 
+    'giphy' => [
+        'api_key' => env('GIPHY_API_KEY'),
+    ],
+
 ];

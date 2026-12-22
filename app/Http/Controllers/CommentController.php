@@ -12,7 +12,6 @@ use App\Services\CommentModerationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -26,10 +25,6 @@ class CommentController extends Controller
         $quotedComment = isset($data['quoted_comment_id']) ? Comment::query()->find($data['quoted_comment_id']) : null;
         abort_if($parent !== null && $parent->post_id !== $post->id, 404);
         abort_if($quotedComment !== null && $quotedComment->post_id !== $post->id, 404);
-
-        if ($request->hasFile('gif') && filled($data['giphy_id'] ?? null)) {
-            throw ValidationException::withMessages(['gif' => 'Yorum başına yalnızca bir GIF seçebilirsin.']);
-        }
 
         $body = trim($data['body'] ?? '');
         $matchedCategories = $body !== ''
@@ -54,7 +49,6 @@ class CommentController extends Controller
             'parent_id' => $parent?->id,
             'quoted_comment_id' => $quotedComment?->id,
             'body' => $body,
-            'gif_path' => $request->file('gif')?->store('comments/gifs', 'public'),
             'giphy_id' => $data['giphy_id'] ?? null,
             'status' => 'visible',
         ]);
@@ -66,31 +60,24 @@ class CommentController extends Controller
     {
         Gate::authorize('update', $comment);
         $data = $request->validate([
-            'body' => ['required_without_all:gif,giphy_id', 'nullable', 'string', 'min:2', 'max:500'],
-            'gif' => ['nullable', 'file', 'mimes:gif', 'max:5120'],
+            'body' => ['required_without:giphy_id', 'nullable', 'string', 'min:2', 'max:500'],
             'giphy_id' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9_-]+$/'],
             'remove_gif' => ['nullable', 'boolean'],
         ]);
-        $gifPath = $comment->gif_path;
         $giphyId = $comment->giphy_id;
 
-        if ($request->hasFile('gif')) {
-            $this->deleteGif($gifPath);
-            $gifPath = $request->file('gif')->store('comments/gifs', 'public');
-            $giphyId = null;
-        } elseif (filled($data['giphy_id'] ?? null)) {
-            $this->deleteGif($gifPath);
-            $gifPath = null;
+        if (filled($data['giphy_id'] ?? null)) {
             $giphyId = $data['giphy_id'];
         } elseif ($request->boolean('remove_gif')) {
-            $this->deleteGif($gifPath);
-            $gifPath = null;
             $giphyId = null;
+        }
+
+        if ($request->hasFile('gif')) {
+            throw ValidationException::withMessages(['giphy_id' => 'Local GIF yükleme kapatıldı. GIF seçmek için Giphy kullanabilirsin.']);
         }
 
         $comment->update([
             'body' => trim($data['body'] ?? ''),
-            'gif_path' => $gifPath,
             'giphy_id' => $giphyId,
         ]);
 
@@ -150,12 +137,5 @@ class CommentController extends Controller
         $comment->update(['is_best' => true]);
 
         return back()->with('success', 'En iyi yanıt seçildi.');
-    }
-
-    private function deleteGif(?string $path): void
-    {
-        if ($path !== null && str_starts_with($path, 'comments/gifs/')) {
-            Storage::disk('public')->delete($path);
-        }
     }
 }

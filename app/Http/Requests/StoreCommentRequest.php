@@ -25,10 +25,10 @@ class StoreCommentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'body' => ['required_without_all:gif,giphy_id', 'nullable', 'string', 'min:2', 'max:500'],
+            'body' => ['required_without:giphy_id', 'nullable', 'string', 'min:2', 'max:500'],
             'parent_id' => ['nullable', 'integer', Rule::exists(Comment::class, 'id')],
             'quoted_comment_id' => ['nullable', 'integer', Rule::exists(Comment::class, 'id')],
-            'gif' => ['nullable', 'file', 'mimes:gif', 'max:5120'],
+            'gif' => ['prohibited'],
             'giphy_id' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9_-]+$/'],
         ];
     }

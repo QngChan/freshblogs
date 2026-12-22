@@ -67,6 +67,10 @@ Seeder aşağıdaki hesapları oluşturur. Tüm hesapların parolası `password`
 
 Web Push için `.env` dosyasına `WEBPUSH_SUBJECT`, `WEBPUSH_PUBLIC_KEY` ve `WEBPUSH_PRIVATE_KEY` değerlerini ekleyin. Kuyruk için `php artisan queue:work`, zamanlanmış push görevi için `php artisan schedule:work` çalıştırın.
 
+## Giphy yorumları
+
+Yorum ve yanıt formlarında local GIF yükleme kaldırılmıştır. GIF seçimi yalnızca resmi Giphy Web SDK picker'ı üzerinden yapılır. `.env` içinde `GIPHY_API_KEY` tanımlı olmalıdır.
+
 ## Doğrulama
 
 ```text
