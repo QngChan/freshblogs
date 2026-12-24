@@ -281,3 +281,12 @@ php artisan schedule:work
 - Vercel varsayılan olarak `dist` arıyordu, ancak Laravel/Vite çıktısı `public/build` altında ve Laravel public kökü `public` klasörü.
 - Kök dizine `vercel.json` eklendi: `public` output directory, `pnpm run build` build command ve frozen pnpm install tanımlandı.
 - Not: Bu ayar statik build/output hatasını çözer. Laravel PHP backend'inin production'da çalışması için Vercel dışında PHP destekli bir runtime/hosting bağlantısı ayrıca yapılandırılmalıdır.
+
+## 2026-12-24 — Laravel runtime için Vercel container yapılandırması
+
+- Kullanıcının paylaştığı `FNvg_F1D` dosyasının içeriği Laravel `public/index.php` idi; bu, Vercel'in PHP dosyasını çalıştırmak yerine statik dosya olarak sunduğunu doğruladı.
+- Statik `outputDirectory: public` yaklaşımı kaldırıldı; Laravel isteklerini çalıştırmak için Vercel container service yapılandırmasına geçildi.
+- `Dockerfile` eklendi: Node/Pnpm frontend build'i, Composer production dependency kurulumu ve FrankenPHP runtime aynı image içinde hazırlanıyor.
+- `Caddyfile` eklendi: yalnızca `/app/public` web kökü olarak sunuluyor ve tüm Laravel route'ları `public/index.php` üzerinden çalışıyor.
+- `.dockerignore` eklendi; `.env`, local dependency klasörleri ve test dosyaları image'a alınmıyor.
+- Vercel deployment ortamında `APP_KEY`, database bağlantısı, `APP_URL`, Giphy ve VAPID gibi gerekli environment variable'lar ayrıca tanımlanmalı. Kalıcı veritabanı ve dosya depolama external service olmalı.
