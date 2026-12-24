@@ -274,3 +274,10 @@ php artisan schedule:work
 
 1. Değişiklikleri GitHub `main` branch'ine gönderip Vercel deployment'ını yeniden tetiklemek.
 2. Route değişikliklerinden sonra yerelde `php artisan wayfinder:generate --with-form --no-interaction` çalıştırıp üretilmiş dosyaları güncel tutmak.
+
+## 2026-12-24 — Vercel output directory düzeltmesi
+
+- Wayfinder sorunu çözüldükten sonra Vercel frontend build'i başarıyla tamamlandı; ikinci hata `STATIC_BUILD_NO_OUT_DIR` oldu.
+- Vercel varsayılan olarak `dist` arıyordu, ancak Laravel/Vite çıktısı `public/build` altında ve Laravel public kökü `public` klasörü.
+- Kök dizine `vercel.json` eklendi: `public` output directory, `pnpm run build` build command ve frozen pnpm install tanımlandı.
+- Not: Bu ayar statik build/output hatasını çözer. Laravel PHP backend'inin production'da çalışması için Vercel dışında PHP destekli bir runtime/hosting bağlantısı ayrıca yapılandırılmalıdır.
