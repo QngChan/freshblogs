@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Comment;
 use App\Models\CommentModerationAttempt;
 use App\Models\CommentReport;
+use App\Services\CommentModerationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class CommentManagementController extends Controller
@@ -55,7 +57,24 @@ class CommentManagementController extends Controller
 
     public function update(Request $request, Comment $comment): RedirectResponse
     {
-        $comment->update($request->validate(['body' => ['required', 'string', 'max:500']]));
+        $data = $request->validate(['body' => ['required', 'string', 'max:500']]);
+        $body = trim($data['body']);
+        $matchedCategories = app(CommentModerationService::class)->matchingCategories($body);
+
+        if ($matchedCategories !== []) {
+            CommentModerationAttempt::query()->create([
+                'user_id' => $request->user()->id,
+                'post_id' => $comment->post_id,
+                'body' => $body,
+                'matched_categories' => array_values($matchedCategories),
+            ]);
+
+            throw ValidationException::withMessages([
+                'body' => 'Yorum güncellenmedi. Uygunsuz içerikleri düzenleyip tekrar deneyebilirsin.',
+            ]);
+        }
+
+        $comment->update(['body' => $body]);
 
         return back()->with('success', 'Yorum güncellendi.');
     }

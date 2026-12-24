@@ -219,3 +219,24 @@ php artisan schedule:work
 2. Yorum update/admin update için ortak moderasyon doğrulaması eklemek ve gizli post yazma endpoint'lerini yayın durumu ile sınırlamak.
 3. RSS'ten e-posta kaldırmak; arama/feed ve yazma endpoint'lerine uygun throttle/input limitleri eklemek.
 4. Email verification kararını netleştirip ya Fortify email verification'ı etkinleştirmek ya da `verified` middleware'ini bu akıştan kaldırmak.
+
+## 2026-12-23 — Yetkili kod denetimi bulgularının giderilmesi
+
+- Kullanıcı yorum güncellemesi ve admin yorum güncellemesi moderasyon servisine bağlandı; engellenen içerik için moderasyon denemesi kaydediliyor.
+- Taslak/arşiv postlara anket oyu, reaksiyon, bookmark ve okuma geçmişi yazılması 404 ile engellendi.
+- RSS `author` alanından e-posta kaldırıldı; yalnızca yazar adı yayınlanıyor.
+- Feed ve live search sorguları 100 karakterle sınırlandı; feed/load-more ve arama rotalarına throttle eklendi.
+- Fortify e-posta doğrulaması etkinleştirildi; User `MustVerifyEmail` uyguluyor ve doğrulama Blade ekranı eklendi.
+- Seeder parolaları sabit `password` değerinden çıkarıldı; local/production için `FRESHBLOGS_SEED_PASSWORD` veya `FRESHBLOGS_DEMO_PASSWORD` zorunlu, testte rastgele parola kullanılıyor. README ve `.env.example` güncellendi.
+- `SecurityHardeningFeatureTest` eklendi: 5 test, 21 assertion. Genel doğrulama: 58 test, 194 assertion, Pint ve Blade cache başarılı.
+
+### Kalan denetim notları
+
+- SQL export dosyası şema odaklı; tam veri export'u isteniyorsa MySQL üzerinden ayrıca alınmalı.
+- Web Push gerçek VAPID teslimi, 2FA/passkey uçtan uca akışı ve `composer audit` ağ erişimi olan ortamda ayrıca manuel doğrulanmalı.
+
+## 2026-12-24 — Vercel pnpm lockfile düzeltmesi
+
+- Vercel frozen install hatasının nedeni `package.json` içindeki Giphy paketlerinin `pnpm-lock.yaml` importer/specifier alanlarında bulunmamasıydı.
+- `pnpm.cmd install --lockfile-only` ile lockfile yenilendi; ardından `pnpm.cmd install --frozen-lockfile` başarıyla tamamlandı.
+- `pnpm.cmd run build` başarılı; Vercel'in `pnpm install` adımı artık `ERR_PNPM_OUTDATED_LOCKFILE` vermemeli.

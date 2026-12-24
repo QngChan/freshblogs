@@ -11,6 +11,7 @@ class PostReactionController extends Controller
 {
     public function toggle(Request $request, Post $post): RedirectResponse
     {
+        abort_unless($post->isPublished(), 404);
         $data = $request->validate(['reaction' => ['required', 'in:up,down']]);
         $existing = PostReaction::query()->whereBelongsTo($request->user(), 'user')->whereBelongsTo($post)->first();
 

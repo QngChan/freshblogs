@@ -7,6 +7,8 @@ use App\Models\Post;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
@@ -17,21 +19,28 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $seedPassword = env('FRESHBLOGS_SEED_PASSWORD');
+        $seedPassword ??= app()->environment('testing') ? Str::random(32) : null;
+
+        if (blank($seedPassword)) {
+            throw new RuntimeException('FRESHBLOGS_SEED_PASSWORD .env içinde tanımlanmalıdır.');
+        }
+
         $admin = User::query()->updateOrCreate(['email' => 'admin@freshblogs.test'], [
             'name' => 'Fresh Blogs Admin',
-            'password' => 'password',
+            'password' => $seedPassword,
             'role' => 'admin',
         ]);
 
         $editor = User::query()->updateOrCreate(['email' => 'editor@freshblogs.test'], [
             'name' => 'Fresh Blogs Editör',
-            'password' => 'password',
+            'password' => $seedPassword,
             'role' => 'content_manager',
         ]);
 
         $reader = User::query()->updateOrCreate(['email' => 'user@freshblogs.test'], [
             'name' => 'Fresh Blogs Okur',
-            'password' => 'password',
+            'password' => $seedPassword,
         ]);
 
         $categories = collect([

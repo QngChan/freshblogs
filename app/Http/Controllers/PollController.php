@@ -13,6 +13,7 @@ class PollController extends Controller
 {
     public function vote(Request $request, Poll $poll): RedirectResponse
     {
+        abort_unless($poll->post->isPublished(), 404);
         $validated = $request->validate(['poll_option_id' => ['required', 'integer']]);
         $option = $poll->options()->whereKey($validated['poll_option_id'])->firstOrFail();
         $oldVote = PollVote::query()->where('poll_id', $poll->id)->where('user_id', $request->user()->id)->first();

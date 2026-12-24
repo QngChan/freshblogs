@@ -15,9 +15,10 @@ Fresh Blogs, Reddit benzeri sıralanabilir akış deneyimine sahip; teknoloji, t
 1. Projeyi klonlayın ve `composer install` çalıştırın.
 2. `.env.example` dosyasını `.env` olarak kopyalayın.
 3. `freshblogs` adlı MySQL veritabanını oluşturun ve `.env` içindeki `DB_*` değerlerini ayarlayın.
-4. `php artisan key:generate` çalıştırın.
-5. `php artisan migrate --seed --no-interaction` çalıştırın.
-6. Geliştirme sunucusunu `composer run dev` ile başlatın.
+4. `FRESHBLOGS_SEED_PASSWORD` ve gerekiyorsa `FRESHBLOGS_DEMO_PASSWORD` değerlerini güçlü parolalarla doldurun.
+5. `php artisan key:generate` çalıştırın.
+6. `php artisan migrate --seed --no-interaction` çalıştırın.
+7. Geliştirme sunucusunu `composer run dev` ile başlatın.
 
 Alternatif olarak `database/freshblogs.sql` dosyası yalnızca veritabanı şemasını içe aktarmak için kullanılabilir. Uygulama tablolarını ve örnek verileri oluşturmanın önerilen yolu migration ve seeder komutudur.
 
@@ -29,7 +30,7 @@ Normal `db:seed` akışını ağırlaştırmamak için büyük demo veri seti ay
 php artisan demo:seed --fresh
 ```
 
-Bu komut 1000 demo kullanıcısı, 1000 gerçekçi Türkçe teknoloji/tasarım/üretkenlik yazısı, her yazı için ağırlıklı izlenme ve beğeni verisi, 5000 yorum, 5000 yanıt ve 500 WebP kapak görseli üretir. Demo hesapların parolası `password` değeridir.
+Bu komut 1000 demo kullanıcısı, 1000 gerçekçi Türkçe teknoloji/tasarım/üretkenlik yazısı, her yazı için ağırlıklı izlenme ve beğeni verisi, 5000 yorum, 5000 yanıt ve 500 WebP kapak görseli üretir. Demo hesapların parolası `.env` içindeki `FRESHBLOGS_DEMO_PASSWORD` veya `FRESHBLOGS_SEED_PASSWORD` değeridir.
 
 Kapakları veriyi yeniden oluşturmadan tamamlamak için:
 
@@ -41,7 +42,7 @@ Yalnızca veritabanı verisini oluşturmak için `--skip-covers` kullanılabilir
 
 ## Örnek hesaplar
 
-Seeder aşağıdaki hesapları oluşturur. Tüm hesapların parolası `password` değeridir:
+Seeder aşağıdaki hesapları oluşturur. Tüm hesapların parolası `.env` içindeki `FRESHBLOGS_SEED_PASSWORD` değeridir:
 
 | Rol | E-posta |
 | --- | --- |

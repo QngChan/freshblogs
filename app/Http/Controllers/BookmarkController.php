@@ -11,6 +11,7 @@ class BookmarkController extends Controller
 {
     public function toggle(Request $request, Post $post): RedirectResponse
     {
+        abort_unless($post->isPublished(), 404);
         $bookmark = Bookmark::query()->whereBelongsTo($request->user(), 'user')->whereBelongsTo($post)->first();
 
         if ($bookmark) {

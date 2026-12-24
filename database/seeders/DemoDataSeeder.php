@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use RuntimeException;
 
 /**
  * Creates a sizable Turkish demo dataset without changing the normal seed flow.
@@ -51,7 +53,14 @@ class DemoDataSeeder extends Seeder
     /** @return Collection<int, User> */
     private function createUsers(int $count): Collection
     {
-        $password = Hash::make('password');
+        $seedPassword = env('FRESHBLOGS_DEMO_PASSWORD') ?: env('FRESHBLOGS_SEED_PASSWORD');
+        $seedPassword ??= app()->environment('testing') ? Str::random(32) : null;
+
+        if (blank($seedPassword)) {
+            throw new RuntimeException('FRESHBLOGS_DEMO_PASSWORD veya FRESHBLOGS_SEED_PASSWORD .env içinde tanımlanmalıdır.');
+        }
+
+        $password = Hash::make($seedPassword);
         $users = collect();
 
         for ($index = 1; $index <= $count; $index++) {

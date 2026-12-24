@@ -58,7 +58,7 @@ class FeedController extends Controller
         $sort = $request->string('sort')->toString();
 
         return [
-            'q' => $request->string('q')->trim()->toString(),
+            'q' => $request->string('q')->trim()->limit(100)->toString(),
             'category' => $request->string('category')->trim()->toString(),
             'sort' => in_array($sort, ['new', 'top', 'hot'], true) ? $sort : 'new',
         ];

@@ -53,6 +53,9 @@ class FortifyServiceProvider extends ServiceProvider
         ]));
 
         Fortify::registerView(fn () => view('auth.register'));
+        Fortify::verifyEmailView(fn (Request $request) => view('auth.verify-email', [
+            'status' => $request->session()->get('status'),
+        ]));
         Fortify::twoFactorChallengeView(fn () => view('auth.two-factor-challenge'));
 
         Fortify::resetPasswordView(fn (Request $request) => view('auth.reset-password', [

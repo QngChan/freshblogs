@@ -76,8 +76,26 @@ class CommentController extends Controller
             throw ValidationException::withMessages(['giphy_id' => 'Local GIF yükleme kapatıldı. GIF seçmek için Giphy kullanabilirsin.']);
         }
 
+        $body = trim($data['body'] ?? '');
+        $matchedCategories = $body !== ''
+            ? app(CommentModerationService::class)->matchingCategories($body)
+            : [];
+
+        if ($matchedCategories !== []) {
+            CommentModerationAttempt::query()->create([
+                'user_id' => $request->user()->id,
+                'post_id' => $comment->post_id,
+                'body' => $body,
+                'matched_categories' => array_values($matchedCategories),
+            ]);
+
+            throw ValidationException::withMessages([
+                'body' => 'Yorum güncellenmedi. Uygunsuz içerikleri düzenleyip tekrar deneyebilirsin.',
+            ]);
+        }
+
         $comment->update([
-            'body' => trim($data['body'] ?? ''),
+            'body' => $body,
             'giphy_id' => $giphyId,
         ]);
 
