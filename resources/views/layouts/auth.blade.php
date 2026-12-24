@@ -1,2 +1,30 @@
 <!doctype html>
-<html lang="tr" class="bg-[#f5f5f7] dark:bg-[#101312]"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>@yield('title', 'Fresh Blogs')</title>@vite('resources/css/app.css')</head><body class="min-h-svh bg-[#f5f5f7] text-[#1d1d1f] dark:bg-[#101312] dark:text-[#f5f7f5]"><main class="grid min-h-svh lg:grid-cols-[0.9fr_1.1fr]"><section class="relative hidden overflow-hidden bg-[#0b6e4f] p-10 text-white lg:flex lg:flex-col lg:justify-between"><a href="{{ route('home') }}" class="relative z-10 text-lg font-semibold">Fresh Blogs</a><div class="relative z-10 max-w-md pb-12"><p class="mb-4 text-sm text-white/70">Fikirlerini taze tut.</p><h1 class="text-6xl leading-[0.95] font-semibold tracking-[-0.06em]">Okumak için gel.<br>Üretmek için kal.</h1></div><div class="fresh-auth-orbit"></div></section><section class="flex items-center justify-center px-6 py-12"><div class="w-full max-w-md"><a href="{{ route('home') }}" class="text-sm font-semibold lg:hidden">Fresh Blogs</a><div class="mt-10 lg:mt-0"><h1 class="text-3xl font-semibold tracking-[-0.04em]">@yield('heading')</h1><p class="mt-3 text-sm leading-6 text-[#515154] dark:text-[#a9b2ae]">@yield('description')</p></div><div class="mt-8">@yield('content')</div></div></section></main></body></html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@yield('title', 'Fresh Blogs')</title>
+    @vite('resources/css/app.css')
+    <script>if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');</script>
+</head>
+<body class="fb-body">
+    <main class="fb-auth-shell">
+        <section class="fb-auth-signal" aria-label="Fresh Blogs">
+            <div class="fb-auth-grid" aria-hidden="true"></div>
+            <div class="fb-auth-top"><a href="{{ route('home') }}" class="fb-wordmark"><span class="fb-wordmark-dot" aria-hidden="true"></span><span>FRESH / BLOGS</span></a><span class="fb-mono-label">SIGNAL / 01</span></div>
+            <div class="fb-auth-copy"><span class="fb-mono-label">Bir fikrin varsa</span><h1>Oku.<br>Yaz.<br><em>İz bırak.</em></h1><p>Meraklı insanların düşüncelerini açık, sakin ve kalıcı bir akışta buluşturan yayın alanı.</p></div>
+            <div class="fb-auth-coordinate"><span>41.0082° N</span><span>28.9784° E</span></div>
+        </section>
+        <section class="fb-auth-form">
+            <div class="fb-auth-form-inner">
+                <div class="fb-auth-mobile-head"><a href="{{ route('home') }}" class="fb-wordmark"><span class="fb-wordmark-dot" aria-hidden="true"></span><span>FRESH / BLOGS</span></a><button type="button" data-theme-toggle class="fb-theme-toggle" aria-label="Temayı değiştir">◐</button></div>
+                <div class="fb-auth-heading"><span class="fb-mono-label">{{ request()->routeIs('register') ? 'HESAP / 02' : 'HESAP / 01' }}</span><h2>@yield('heading')</h2><p>@yield('description')</p></div>
+                <div class="fb-auth-content">@yield('content')</div>
+                <div class="fb-auth-foot"><span>FRESH BLOGS / {{ now()->format('Y') }}</span><a href="{{ route('about') }}">Manifesto ↗</a></div>
+            </div>
+        </section>
+    </main>
+    <script>document.querySelectorAll('[data-theme-toggle]').forEach((button) => button.addEventListener('click', () => { const dark = document.documentElement.classList.toggle('dark'); localStorage.theme = dark ? 'dark' : 'light'; }));</script>
+</body>
+</html>

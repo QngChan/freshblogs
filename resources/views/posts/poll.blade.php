@@ -1,3 +1,13 @@
 @if ($poll)
-<section class="mt-8 rounded-3xl border border-black/10 bg-white p-5" aria-label="Yazı içi anket"><h2 class="text-lg font-semibold">{{ $poll->question }}</h2><form method="POST" action="{{ route('polls.vote', $poll) }}" class="mt-4 grid gap-3">@csrf @foreach ($poll->options as $option)<label class="flex items-center justify-between gap-3 rounded-2xl border border-black/10 px-4 py-3 text-sm hover:border-[#0b6e4f]"><span class="flex items-center gap-3"><input type="radio" name="poll_option_id" value="{{ $option->id }}" @checked($pollVoteOptionId === $option->id) class="accent-[#0b6e4f]">{{ $option->label }}</span><span class="text-xs text-[#6e6e73]">{{ $option->votes }} oy</span></label>@endforeach<button class="mt-2 w-fit rounded-full bg-[#0b6e4f] px-5 py-3 text-sm font-semibold text-white">Oyumu kaydet</button></form></section>
+    <section class="fb-panel mt-8" aria-label="Yazı içi anket">
+        <span class="fb-mono-label">Okur sinyali / Anket</span>
+        <h2 class="mt-3 text-xl font-normal tracking-[-.04em]">{{ $poll->question }}</h2>
+        <form method="POST" action="{{ route('polls.vote', $poll) }}" class="mt-4 grid gap-2">
+            @csrf
+            @foreach ($poll->options as $option)
+                <label class="flex min-h-12 items-center justify-between gap-3 border border-[var(--fb-line)] px-3 py-2 text-sm transition hover:border-[var(--fb-ink)]"><span class="flex items-center gap-3"><input type="radio" name="poll_option_id" value="{{ $option->id }}" @checked($pollVoteOptionId === $option->id) class="accent-[var(--fb-signal-ink)]">{{ $option->label }}</span><span class="font-mono text-[10px] text-[var(--fb-muted)]">{{ $option->votes }} oy</span></label>
+            @endforeach
+            <button type="submit" class="fb-button fb-button-primary mt-2 w-fit">Oyumu kaydet ↗</button>
+        </form>
+    </section>
 @endif

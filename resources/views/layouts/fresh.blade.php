@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr" class="bg-white dark:bg-black">
+<html lang="tr">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,65 +12,80 @@
         }
     </script>
 </head>
-<body class="min-h-svh bg-white font-sans text-black antialiased dark:bg-black dark:text-white {{ request()->routeIs('home') ? 'marketing-shell' : '' }}">
+<body class="fb-body {{ request()->routeIs('home') ? 'fb-marketing-body' : '' }}">
     @if (request()->routeIs('home'))
-        <header class="border-b border-black/10 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-black/80">
-            <div class="mx-auto flex min-h-16 w-full max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-10">
-                <a href="{{ route('home') }}" class="flex items-center gap-3 text-sm font-semibold tracking-tight"><span class="flex size-9 items-center justify-center rounded-full bg-black text-white dark:bg-white dark:text-black"><span aria-hidden="true">✦</span></span>Fresh Blogs</a>
-                <nav class="marketing-site-nav flex items-center gap-1 text-sm font-medium" aria-label="Ana menü">
-                    <a href="#popular">Popüler</a><a href="#topics">Etiketler</a><a href="{{ route('feed') }}">Akış</a><a href="{{ route('about') }}">Hakkımızda</a>
-                    @auth <a href="{{ route('dashboard') }}">Kontrol merkezi</a> @else <a href="{{ route('login') }}">Giriş yap</a> @endauth
-                    <button id="theme-toggle" type="button" aria-label="Temayı değiştir">◐</button>
-                </nav>
-            </div>
+        <header class="fb-public-nav">
+            <a href="{{ route('home') }}" class="fb-wordmark" aria-label="Fresh Blogs ana sayfa"><span class="fb-wordmark-dot" aria-hidden="true"></span><span>FRESH / BLOGS</span></a>
+            <nav class="fb-public-links" aria-label="Ana menü">
+                <a href="#popular">Seçkiler</a>
+                <a href="#topics">Konular</a>
+                <a href="{{ route('about') }}">Manifesto</a>
+                <a href="{{ route('feed') }}">Akış</a>
+                @auth
+                    <a class="fb-nav-action" href="{{ route('dashboard') }}">Kontrol merkezi <span aria-hidden="true">↗</span></a>
+                @else
+                    <a class="fb-nav-action" href="{{ route('login') }}">Giriş yap <span aria-hidden="true">↗</span></a>
+                @endauth
+                <button type="button" data-theme-toggle class="fb-theme-toggle" aria-label="Temayı değiştir"><span aria-hidden="true">◐</span></button>
+            </nav>
         </header>
         @yield('content')
     @elseif (auth()->check())
-        <div class="app-shell">
-            <aside class="app-sidebar" aria-label="Uygulama menüsü">
-                <div class="app-sidebar-inner">
-                    <a href="{{ route('dashboard') }}" class="app-sidebar-brand"><span class="app-sidebar-mark">✦</span><span>Fresh Blogs</span></a>
-                    <div class="app-sidebar-user"><span class="app-sidebar-avatar">{{ str(mb_substr(auth()->user()->name, 0, 1))->upper() }}</span><span class="min-w-0"><strong>{{ auth()->user()->name }}</strong><small>{{ auth()->user()->email }}</small></span></div>
-                    <nav class="app-sidebar-nav" aria-label="Hesap menüsü">
-                        <p class="app-sidebar-label">Çalışma alanı</p>
-                        <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'is-active' : '' }}"><span aria-hidden="true">⌂</span>Genel bakış</a>
-                        <a href="{{ route('feed') }}" class="{{ request()->routeIs('feed') ? 'is-active' : '' }}"><span aria-hidden="true">⌕</span>Keşfet</a>
-                        <a href="{{ route('posts.create') }}" class="{{ request()->routeIs('posts.create') || request()->routeIs('posts.edit') ? 'is-active' : '' }}"><span aria-hidden="true">＋</span>Yazı oluştur</a>
-                        <a href="{{ route('reading.saved') }}" class="{{ request()->routeIs('reading.saved') ? 'is-active' : '' }}"><span aria-hidden="true">▢</span>Okuma listesi</a>
-                        <p class="app-sidebar-label">Hesap</p>
-                        <a href="{{ route('account.comments') }}" class="{{ request()->routeIs('account.comments') ? 'is-active' : '' }}"><span aria-hidden="true">◌</span>Yorumlarım</a>
-                        <a href="{{ route('account.messages') }}" class="{{ request()->routeIs('account.messages') ? 'is-active' : '' }}"><span aria-hidden="true">✉</span>Mesajlarım</a>
-                        <a href="{{ route('notifications.index') }}" class="{{ request()->routeIs('notifications.*') ? 'is-active' : '' }}"><span aria-hidden="true">◉</span>Bildirimler</a>
-                        <a href="{{ route('account.sessions') }}" class="{{ request()->routeIs('account.sessions*') ? 'is-active' : '' }}"><span aria-hidden="true">◫</span>Oturumlar</a>
-                        <a href="{{ route('profile.edit') }}" class="{{ request()->routeIs('profile.*') || request()->routeIs('security.*') || request()->routeIs('appearance.*') ? 'is-active' : '' }}"><span aria-hidden="true">⚙</span>Ayarlar</a>
+        <div class="fb-app-shell">
+            <aside class="fb-sidebar" aria-label="Uygulama menüsü">
+                <div class="fb-sidebar-inner">
+                    <div class="fb-sidebar-topline"><span>FB / 24</span><span>TR</span></div>
+                    <a href="{{ route('dashboard') }}" class="fb-wordmark" aria-label="Fresh Blogs kontrol merkezi"><span class="fb-wordmark-dot" aria-hidden="true"></span><span>FRESH / BLOGS</span></a>
+                    <div class="fb-account-chip"><span class="fb-avatar">{{ str(mb_substr(auth()->user()->name, 0, 1))->upper() }}</span><span><strong>{{ auth()->user()->name }}</strong><small>{{ auth()->user()->email }}</small></span></div>
+                    <nav class="fb-side-nav" aria-label="Hesap menüsü">
+                        <p class="fb-nav-label">Çalışma alanı</p>
+                        <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'is-active' : '' }}"><b>01</b><span>Kontrol merkezi</span></a>
+                        <a href="{{ route('feed') }}" class="{{ request()->routeIs('feed') ? 'is-active' : '' }}"><b>02</b><span>Keşfet</span></a>
+                        <a href="{{ route('posts.create') }}" class="{{ request()->routeIs('posts.create') || request()->routeIs('posts.edit') ? 'is-active' : '' }}"><b>03</b><span>Yeni yazı</span></a>
+                        <a href="{{ route('reading.saved') }}" class="{{ request()->routeIs('reading.saved') ? 'is-active' : '' }}"><b>04</b><span>Okuma listesi</span></a>
+                        <p class="fb-nav-label">İletişim</p>
+                        <a href="{{ route('account.comments') }}" class="{{ request()->routeIs('account.comments') ? 'is-active' : '' }}"><b>05</b><span>Yorumlarım</span></a>
+                        <a href="{{ route('account.messages') }}" class="{{ request()->routeIs('account.messages') ? 'is-active' : '' }}"><b>06</b><span>Mesajlarım</span></a>
+                        <a href="{{ route('notifications.index') }}" class="{{ request()->routeIs('notifications.*') ? 'is-active' : '' }}"><b>07</b><span>Bildirimler</span></a>
+                        <p class="fb-nav-label">Hesap</p>
+                        <a href="{{ route('account.sessions') }}" class="{{ request()->routeIs('account.sessions*') ? 'is-active' : '' }}"><b>08</b><span>Oturumlar</span></a>
+                        <a href="{{ route('profile.edit') }}" class="{{ request()->routeIs('profile.*') || request()->routeIs('security.*') || request()->routeIs('appearance.*') ? 'is-active' : '' }}"><b>09</b><span>Ayarlar</span></a>
                     </nav>
-                    <div class="app-sidebar-footer">
-                        <button id="theme-toggle" type="button" class="app-sidebar-theme" aria-label="Temayı değiştir"><span aria-hidden="true">◐</span> Tema değiştir</button>
-                        <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="app-sidebar-logout"><span aria-hidden="true">↪</span>Çıkış yap</button></form>
+                    <div class="fb-sidebar-footer">
+                        <button type="button" data-theme-toggle class="fb-sidebar-control"><span>◐</span> Tema değiştir</button>
+                        <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit" class="fb-sidebar-control"><span>↗</span> Çıkış yap</button></form>
                     </div>
                 </div>
             </aside>
-            <div class="app-main">
-                @if (session('success'))<div class="mx-auto mt-4 max-w-7xl px-4 sm:px-6 lg:px-10"><div class="rounded-2xl bg-black/5 px-4 py-3 text-sm font-medium dark:bg-white/10">{{ session('success') }}</div></div>@endif
+            <div class="fb-app-main">
+                <div class="fb-mobile-bar"><a href="{{ route('dashboard') }}" class="fb-wordmark"><span class="fb-wordmark-dot" aria-hidden="true"></span><span>FRESH / BLOGS</span></a><button type="button" data-theme-toggle class="fb-theme-toggle" aria-label="Temayı değiştir">◐</button></div>
+                @if (session('success'))
+                    <div class="fb-flash fb-flash-success" role="status"><span aria-hidden="true">✓</span>{{ session('success') }}</div>
+                @endif
                 @yield('content')
             </div>
         </div>
     @else
-        <header class="border-b border-black/10 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-black/80">
-            <div class="mx-auto flex min-h-16 w-full max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:px-10">
-                <a href="{{ route('home') }}" class="flex items-center gap-3 text-sm font-semibold tracking-tight"><span class="flex size-9 items-center justify-center rounded-full bg-black text-white dark:bg-white dark:text-black"><span aria-hidden="true">✦</span></span>Fresh Blogs</a>
-                <nav class="flex items-center gap-2 text-sm font-medium"><a href="{{ route('home') }}" class="rounded-full px-4 py-2 text-[#333] hover:bg-black/5 dark:text-white/75 dark:hover:bg-white/10">Ana sayfa</a><a href="{{ route('login') }}" class="rounded-full bg-black px-4 py-2 text-white dark:bg-white dark:text-black">Giriş yap</a><button id="theme-toggle" type="button" class="rounded-full px-3 py-2 text-[#333] hover:bg-black/5 dark:text-white/75 dark:hover:bg-white/10" aria-label="Temayı değiştir">◐</button></nav>
-            </div>
+        <header class="fb-public-nav fb-public-nav-compact">
+            <a href="{{ route('home') }}" class="fb-wordmark" aria-label="Fresh Blogs ana sayfa"><span class="fb-wordmark-dot" aria-hidden="true"></span><span>FRESH / BLOGS</span></a>
+            <nav class="fb-public-links" aria-label="Ana menü">
+                <a href="{{ route('home') }}">Ana sayfa</a>
+                <a href="{{ route('about') }}">Manifesto</a>
+                <a class="fb-nav-action" href="{{ route('login') }}">Giriş yap <span aria-hidden="true">↗</span></a>
+                <button type="button" data-theme-toggle class="fb-theme-toggle" aria-label="Temayı değiştir">◐</button>
+            </nav>
         </header>
         @yield('content')
     @endif
 
-    <aside id="cookie-banner" class="fixed inset-x-4 bottom-4 z-20 mx-auto flex max-w-xl items-center justify-between gap-4 rounded-2xl border border-black/10 bg-white p-4 text-sm shadow-xl dark:border-white/10 dark:bg-black" hidden><p>Fresh Blogs, temel tercihlerini hatırlamak için çerez kullanır.</p><button id="cookie-accept" class="shrink-0 rounded-full bg-black px-4 py-2 text-xs font-semibold text-white dark:bg-white dark:text-black">Anladım</button></aside>
+    <aside id="cookie-banner" class="fb-cookie" hidden><p>Fresh Blogs, temel tercihlerini hatırlamak için çerez kullanır.</p><button id="cookie-accept" type="button">Anladım</button></aside>
     @stack('scripts')
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const themeButton = document.querySelector('#theme-toggle');
-            themeButton?.addEventListener('click', () => { const dark = document.documentElement.classList.toggle('dark'); localStorage.theme = dark ? 'dark' : 'light'; });
+            document.querySelectorAll('[data-theme-toggle]').forEach((button) => button.addEventListener('click', () => {
+                const dark = document.documentElement.classList.toggle('dark');
+                localStorage.theme = dark ? 'dark' : 'light';
+            }));
             const banner = document.querySelector('#cookie-banner');
             if (!localStorage.getItem('freshblogs_cookie_notice')) banner?.removeAttribute('hidden');
             document.querySelector('#cookie-accept')?.addEventListener('click', () => { localStorage.setItem('freshblogs_cookie_notice', '1'); banner?.setAttribute('hidden', 'hidden'); });

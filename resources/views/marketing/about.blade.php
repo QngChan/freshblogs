@@ -1,12 +1,10 @@
 @extends('layouts.fresh')
 
-@section('title', 'Fresh Blogs hakkında')
+@section('title', 'Manifesto · Fresh Blogs')
 
 @section('content')
-<main class="mx-auto min-h-[calc(100svh-65px)] max-w-4xl px-4 py-16 sm:px-6 lg:py-24">
-    <p class="text-sm font-medium text-[#0b6e4f]">Fresh Blogs</p>
-    <h1 class="mt-3 max-w-3xl text-5xl font-semibold tracking-[-0.06em] sm:text-7xl">Taze fikirler, sakin bir akış.</h1>
-    <p class="mt-8 max-w-2xl text-lg leading-8 text-[#515154]">Fresh Blogs; teknoloji, tasarım ve üretkenlik üzerine yazıları keşfetmek, kendi fikrini yayımlamak ve iyi sorular etrafında konuşmak için tasarlandı.</p>
-    <div class="mt-12 grid gap-4 sm:grid-cols-3"><div class="rounded-3xl border border-black/10 bg-white p-6"><p class="text-sm font-semibold">Keşfet</p><p class="mt-2 text-sm leading-6 text-[#6e6e73]">Sıralanabilir akışta yeni ve ilham veren yazıları bul.</p></div><div class="rounded-3xl border border-black/10 bg-white p-6"><p class="text-sm font-semibold">Üret</p><p class="mt-2 text-sm leading-6 text-[#6e6e73]">Taslaklarını sakla, yazını yayımla ve okurlarınla konuş.</p></div><div class="rounded-3xl border border-black/10 bg-white p-6"><p class="text-sm font-semibold">Bağ kur</p><p class="mt-2 text-sm leading-6 text-[#6e6e73]">Yazarları takip et, yazıları kaydet ve topluluğa katkı ver.</p></div></div>
-</main>
+    <main class="fb-page">
+        <header class="fb-page-header"><div><span class="fb-mono-label">Fresh Blogs / Manifesto</span><h1 class="fb-page-title">Taze fikirler,<br>sakin bir akış.</h1><p class="fb-page-lede">Fresh Blogs; teknoloji, tasarım ve üretkenlik üzerine yazıları keşfetmek, kendi fikrini yayımlamak ve iyi sorular etrafında konuşmak için tasarlandı.</p></div><a href="{{ route('feed') }}" class="fb-button fb-button-primary">Akışı keşfet ↗</a></header>
+        <section class="fb-layout-grid mt-16"><div class="fb-main-column"><div class="fb-panel"><span class="fb-mono-label">01 / Keşfet</span><h2 class="mt-4 text-3xl font-normal tracking-[-.06em]">Gürültünün içinde<br>net bir sinyal.</h2><p class="mt-5 max-w-xl text-sm leading-7 text-[var(--fb-muted)]">Sıralanabilir akışta yeni ve ilham veren yazıları bul. Bir fikrin etrafında dolaş, kaydet, yorum bırak ve kendi bağlantılarını kur.</p></div><div class="fb-panel"><span class="fb-mono-label">02 / Üret</span><h2 class="mt-4 text-3xl font-normal tracking-[-.06em]">Taslağını koru.<br>Fikrini yayınla.</h2><p class="mt-5 max-w-xl text-sm leading-7 text-[var(--fb-muted)]">Her kullanıcı kendi yazısını oluşturabilir. Taslaklarını sakla, doğru anda yayımla ve okurlarınla gerçek bir konuşma başlat.</p></div><div class="fb-panel"><span class="fb-mono-label">03 / Bağ kur</span><h2 class="mt-4 text-3xl font-normal tracking-[-.06em]">İyi sorular,<br>iyi karşılaşmalar.</h2><p class="mt-5 max-w-xl text-sm leading-7 text-[var(--fb-muted)]">Yazarları takip et, yazıları kaydet ve düşüncelerin etrafında saygılı bir topluluk inşa et.</p></div></div><aside class="fb-side-column"><div class="fb-panel bg-[var(--fb-ink)] text-[var(--fb-bg)]"><span class="fb-mono-label text-[var(--fb-signal)]">FB / 2026</span><p class="mt-8 text-4xl font-normal leading-[.95] tracking-[-.07em]">Okumak için gel.<br>Üretmek için kal.</p><p class="mt-8 text-sm leading-7 text-white/60">Büyük fikirler, onları paylaşacak alan bulduğunda büyür.</p></div></aside></section>
+    </main>
 @endsection

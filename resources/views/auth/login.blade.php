@@ -1,8 +1,27 @@
 @extends('layouts.auth')
+
 @section('title', 'Giriş yap — Fresh Blogs')
 @section('heading', 'Tekrar hoş geldin.')
 @section('description', 'Fresh Blogs akışına kaldığın yerden devam et.')
+
 @section('content')
-@if (session('status'))<div class="mb-5 rounded-2xl bg-[#0b6e4f]/10 px-4 py-3 text-sm text-[#0b6e4f]">{{ session('status') }}</div>@endif
-<form method="POST" action="{{ route('login') }}" class="grid gap-5">@csrf<div><label for="email" class="text-sm font-semibold">E-posta</label><input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="email" class="mt-2 min-h-12 w-full rounded-2xl border border-black/10 bg-white px-4 outline-none focus:border-[#0b6e4f] dark:border-white/10 dark:bg-white/5">@error('email')<p class="mt-2 text-sm text-red-600">{{ $message }}</p>@enderror</div><div><div class="flex items-center justify-between"><label for="password" class="text-sm font-semibold">Şifre</label>@if($canResetPassword)<a href="{{ route('password.request') }}" class="text-sm text-[#0b6e4f] dark:text-[#63d8b5]">Şifremi unuttum</a>@endif</div><input id="password" name="password" type="password" required autocomplete="current-password" class="mt-2 min-h-12 w-full rounded-2xl border border-black/10 bg-white px-4 outline-none focus:border-[#0b6e4f] dark:border-white/10 dark:bg-white/5">@error('password')<p class="mt-2 text-sm text-red-600">{{ $message }}</p>@enderror</div><label class="flex items-center gap-3 text-sm text-[#515154] dark:text-[#a9b2ae]"><input type="checkbox" name="remember" class="size-4 rounded border-black/20 text-[#0b6e4f]"> Beni hatırla</label><button type="submit" class="min-h-12 rounded-full bg-[#0b6e4f] px-6 text-sm font-semibold text-white">Giriş yap</button></form><p class="mt-6 text-center text-sm text-[#515154] dark:text-[#a9b2ae]">Hesabın yok mu? <a href="{{ route('register') }}" class="font-semibold text-[#0b6e4f] dark:text-[#63d8b5]">Kayıt ol</a></p>
+    @if (session('status'))
+        <div class="fb-status" role="status">{{ session('status') }}</div>
+    @endif
+    <form method="POST" action="{{ route('login') }}" class="fb-form">
+        @csrf
+        <div class="fb-field">
+            <label for="email">E-posta</label>
+            <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="email" class="fb-input">
+            @error('email')<p class="fb-form-error">{{ $message }}</p>@enderror
+        </div>
+        <div class="fb-field">
+            <div class="fb-form-row"><label for="password">Şifre</label>@if ($canResetPassword)<a href="{{ route('password.request') }}" class="fb-inline-link text-xs">Şifremi unuttum</a>@endif</div>
+            <input id="password" name="password" type="password" required autocomplete="current-password" class="fb-input">
+            @error('password')<p class="fb-form-error">{{ $message }}</p>@enderror
+        </div>
+        <label class="fb-checkbox"><input type="checkbox" name="remember"> Beni hatırla</label>
+        <button type="submit" class="fb-submit">Giriş yap <span aria-hidden="true">↗</span></button>
+    </form>
+    <p class="fb-auth-alt">Hesabın yok mu? <a href="{{ route('register') }}" class="fb-inline-link">Kayıt ol</a></p>
 @endsection

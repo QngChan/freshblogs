@@ -3,97 +3,62 @@
 @section('title', 'Kontrol merkezi · Fresh Blogs')
 
 @section('content')
-<main class="min-h-[calc(100svh-65px)] px-4 py-8 sm:px-6 lg:px-10">
-    <div class="mx-auto max-w-7xl">
-        <section class="min-w-0">
-            <header class="flex flex-col gap-5 border-b border-black/10 pb-8 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                    <p class="text-sm font-medium text-[#0b6e4f]">Genel bakış</p>
-                    <h1 class="mt-2 text-4xl font-semibold tracking-[-0.05em] sm:text-5xl">Merhaba, {{ $user->name }}.</h1>
-                    <p class="mt-3 max-w-2xl text-sm leading-6 text-[#515154]">Fresh Blogs'taki fikirlerini, yazılarını ve hesabındaki son hareketleri tek bir yerden takip et.</p>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                    <a href="{{ route('feed') }}" class="inline-flex min-h-11 items-center rounded-full border border-black/10 px-4 text-sm font-semibold">Akışı keşfet</a>
-                    <a href="{{ route('posts.create') }}" class="inline-flex min-h-11 items-center rounded-full bg-[#0b6e4f] px-4 text-sm font-semibold text-white">Yazı oluştur</a>
-                </div>
-            </header>
+    <main class="fb-page">
+        <header class="fb-page-header">
+            <div><span class="fb-mono-label">Kontrol merkezi / 01</span><h1 class="fb-page-title">Merhaba, {{ $user->name }}.</h1><p class="fb-page-lede">Fresh Blogs’taki fikirlerini, yazılarını ve hesabındaki son hareketleri tek bir sakin çalışma alanından takip et.</p></div>
+            <div class="flex flex-wrap gap-2"><a href="{{ route('feed') }}" class="fb-button">Akışı keşfet <span aria-hidden="true">↗</span></a><a href="{{ route('posts.create') }}" class="fb-button fb-button-primary">Yeni yazı <span aria-hidden="true">＋</span></a></div>
+        </header>
 
-            <div class="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-                @foreach ([['Yazılarım', $stats['total_posts'], 'Toplam içerik'], ['Yayında', $stats['published_posts'], 'Okuyucularla buluşan'], ['Görüntülenme', number_format($stats['total_views']), 'Toplam erişim'], ['Beğeni', number_format($stats['total_reactions']), 'Yazı etkileşimi'], ['Yorum', number_format($stats['total_comments']), 'Topluluk katkısı']] as [$label, $value, $hint])
-                    <div class="rounded-3xl border border-black/10 bg-white p-5">
-                        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-[#6e6e73]">{{ $label }}</p>
-                        <p class="mt-4 text-3xl font-semibold tracking-[-0.05em]">{{ $value }}</p>
-                        <p class="mt-1 text-xs text-[#6e6e73]">{{ $hint }}</p>
-                    </div>
-                @endforeach
-            </div>
+        <div class="fb-stat-grid">
+            @foreach ([['Yazılarım', $stats['total_posts'], 'Toplam içerik'], ['Yayında', $stats['published_posts'], 'Okurla buluşan'], ['Görüntülenme', number_format($stats['total_views']), 'Toplam erişim'], ['Beğeni', number_format($stats['total_reactions']), 'Yazı etkileşimi'], ['Yorum', number_format($stats['total_comments']), 'Topluluk katkısı']] as [$label, $value, $hint])
+                <div class="fb-stat"><span>{{ $label }} / {{ $hint }}</span><strong>{{ $value }}</strong></div>
+            @endforeach
+        </div>
 
-            <div class="mt-8 grid gap-8 xl:grid-cols-[minmax(0,1.25fr)_minmax(280px,.75fr)]">
-                <section>
-                    <div class="flex items-end justify-between gap-4">
-                        <div><p class="text-sm font-medium text-[#0b6e4f]">İçerik alanın</p><h2 class="mt-1 text-2xl font-semibold tracking-[-0.04em]">Son yazılarım</h2></div>
-                        <a href="{{ route('authors.show', $user) }}" class="text-sm font-semibold text-[#0b6e4f]">Profilimi gör →</a>
-                    </div>
-                    <div class="mt-4 grid gap-3">
-                        @forelse ($myPosts as $post)
-                            <article class="rounded-3xl border border-black/10 bg-white p-5">
-                                <div class="flex flex-wrap items-start justify-between gap-3">
-                                    <div class="min-w-0"><p class="text-xs text-[#6e6e73]">{{ $post->created_at?->format('d.m.Y') }}</p><h3 class="mt-1 truncate text-lg font-semibold"><a href="{{ $post->isPublished() ? route('posts.show', $post) : route('posts.edit', $post) }}" class="hover:text-[#0b6e4f]">{{ $post->title }}</a></h3></div>
-                                    <span class="rounded-full px-3 py-1.5 text-xs font-semibold {{ $post->status === 'published' ? 'bg-[#0b6e4f]/10 text-[#0b6e4f]' : 'bg-black/5 text-[#515154]' }}">{{ $post->status === 'published' ? 'Yayında' : ($post->status === 'archived' ? 'Arşivde' : 'Taslak') }}</span>
-                                </div>
-                                <div class="mt-4 flex flex-wrap gap-4 text-xs text-[#6e6e73]"><span>{{ number_format($post->views) }} görüntülenme</span><span>{{ $post->reactions_count }} beğeni</span><span>{{ $post->comments_count }} yorum</span></div>
-                            </article>
-                        @empty
-                            <div class="rounded-3xl border border-dashed border-black/20 bg-white p-8 text-center"><p class="font-semibold">Henüz bir yazın yok.</p><p class="mt-2 text-sm text-[#6e6e73]">İlk fikrini yayınlayarak Fresh Blogs akışını başlat.</p><a href="{{ route('posts.create') }}" class="mt-4 inline-flex rounded-full bg-[#0b6e4f] px-4 py-2.5 text-sm font-semibold text-white">İlk yazını oluştur</a></div>
-                        @endforelse
-                    </div>
-                </section>
-
-                <aside class="grid content-start gap-4">
-                    <div class="rounded-3xl border border-black/10 bg-white p-5">
-                        <div class="flex items-center justify-between gap-3"><h2 class="font-semibold">Bildirimler</h2><a href="{{ route('notifications.index') }}" class="text-xs font-semibold text-[#0b6e4f]">Tümü</a></div>
-                        <div class="mt-4 grid gap-4">
-                            @forelse ($announcements as $announcement)
-                                <a href="{{ route('notifications.index') }}" class="block border-b border-black/10 pb-3 last:border-0 last:pb-0"><div class="flex gap-2"><span class="mt-1.5 h-2 w-2 shrink-0 rounded-full {{ $announcement->pivot->read_at ? 'bg-black/15' : 'bg-[#0b6e4f]' }}"></span><div><p class="text-sm font-semibold">{{ $announcement->title }}</p><p class="mt-1 line-clamp-2 text-xs leading-5 text-[#6e6e73]">{{ $announcement->body }}</p></div></div></a>
-                            @empty
-                                <p class="text-sm text-[#6e6e73]">Yeni bildirimin yok.</p>
-                            @endforelse
-                        </div>
-                    </div>
-
-                    <div class="rounded-3xl border border-black/10 bg-white p-5">
-                        <div class="flex items-center justify-between gap-3"><h2 class="font-semibold">Mesajlar</h2><a href="{{ route('account.messages') }}" class="text-xs font-semibold text-[#0b6e4f]">Tümü</a></div>
-                        <div class="mt-4 grid gap-3">
-                            @forelse ($messages as $message)
-                                <a href="{{ route('account.messages') }}" class="rounded-2xl bg-black/5 p-3"><div class="flex items-center justify-between gap-2"><p class="truncate text-sm font-semibold">{{ $message->subject }}</p><span class="shrink-0 text-[10px] font-semibold text-[#6e6e73]">{{ $message->status === 'closed' ? 'Yanıtlandı' : 'Açık' }}</span></div><p class="mt-1 text-xs text-[#6e6e73]">{{ $message->created_at?->diffForHumans() }}</p></a>
-                            @empty
-                                <p class="text-sm text-[#6e6e73]">Henüz mesajın yok.</p>
-                            @endforelse
-                        </div>
-                    </div>
-                </aside>
-            </div>
-
-            <section class="mt-8">
-                <div class="flex items-end justify-between gap-4"><div><p class="text-sm font-medium text-[#0b6e4f]">Topluluk</p><h2 class="mt-1 text-2xl font-semibold tracking-[-0.04em]">Senin için seçtiklerimiz</h2></div><a href="{{ route('feed') }}" class="text-sm font-semibold text-[#0b6e4f]">Keşfete git →</a></div>
-                <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                    @forelse ($discoverPosts as $post)
-                        <a href="{{ route('posts.show', $post) }}" class="group overflow-hidden rounded-3xl border border-black/10 bg-white"><div class="h-32 overflow-hidden bg-[#0b6e4f]/10">@if ($post->cover_image)<img src="{{ \Illuminate\Support\Facades\Storage::url($post->cover_image) }}" alt="{{ $post->title }}" class="h-full w-full object-cover transition duration-500 group-hover:scale-105">@else<div class="h-full w-full bg-[radial-gradient(circle_at_30%_20%,#63d8b5,transparent_35%),linear-gradient(135deg,#0b6e4f,#10231c)]"></div>@endif</div><div class="p-4"><p class="text-xs text-[#6e6e73]">{{ $post->author->name }} · {{ number_format($post->views) }} okunma</p><h3 class="mt-2 line-clamp-2 font-semibold leading-5 group-hover:text-[#0b6e4f]">{{ $post->title }}</h3><p class="mt-2 text-xs text-[#6e6e73]">{{ $post->comments_count }} yorum</p></div></a>
+        <div class="fb-layout-grid">
+            <section class="fb-main-column">
+                <div class="fb-section-row"><div><span class="fb-mono-label">İçerik alanın</span><h2>Son yazılarım</h2></div><a href="{{ route('authors.show', $user) }}" class="fb-inline-link text-xs">Profilimi gör ↗</a></div>
+                <div class="fb-post-list">
+                    @forelse ($myPosts as $post)
+                        <a href="{{ $post->isPublished() ? route('posts.show', $post) : route('posts.edit', $post) }}" class="fb-post-card"><span class="fb-feed-index">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span><span><h3>{{ $post->title }}</h3><span class="fb-post-card-meta"><span>{{ $post->created_at?->format('d.m.Y') }}</span><span>{{ number_format($post->views) }} görüntülenme</span><span>{{ $post->reactions_count }} beğeni</span><span>{{ $post->comments_count }} yorum</span></span></span><span class="fb-card-arrow" aria-hidden="true">{{ $post->status === 'published' ? '↗' : '…' }}</span></a>
                     @empty
-                        <p class="text-sm text-[#6e6e73]">Şu an keşfedilecek yayın bulunmuyor.</p>
+                        <div class="fb-empty"><strong>Henüz bir yazın yok.</strong><p>İlk fikrini yayınlayarak Fresh Blogs akışını başlat.</p><a href="{{ route('posts.create') }}" class="fb-button fb-button-primary mt-5">İlk yazını oluştur ↗</a></div>
+                    @endforelse
+                </div>
+
+                <div class="fb-section-row"><div><span class="fb-mono-label">Topluluk</span><h2>Senin için seçtiklerimiz</h2></div><a href="{{ route('feed') }}" class="fb-inline-link text-xs">Keşfete git ↗</a></div>
+                <div class="fb-post-list">
+                    @forelse ($discoverPosts as $post)
+                        <a href="{{ route('posts.show', $post) }}" class="fb-post-card"><span class="fb-feed-index">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span><span><h3>{{ $post->title }}</h3><span class="fb-post-card-meta"><span>{{ $post->author->name }}</span><span>{{ number_format($post->views) }} okunma</span><span>{{ $post->comments_count }} yorum</span></span></span><span class="fb-card-arrow" aria-hidden="true">↗</span></a>
+                    @empty
+                        <div class="fb-empty"><strong>Şu an keşfedilecek yayın bulunmuyor.</strong></div>
                     @endforelse
                 </div>
             </section>
 
-            <section class="mt-8 rounded-3xl border border-black/10 bg-white p-5 sm:p-6">
-                <div class="flex flex-wrap items-center justify-between gap-4"><div><p class="text-sm font-medium text-[#0b6e4f]">Hesap güvenliği</p><h2 class="mt-1 text-xl font-semibold">Aktif oturumun</h2></div><a href="{{ route('account.sessions') }}" class="text-sm font-semibold text-[#0b6e4f]">Oturumları yönet →</a></div>
-                @forelse ($sessions as $session)
-                    <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-black/5 p-4"><div><p class="text-sm font-semibold">{{ $session->user_agent ?: 'Bilinmeyen cihaz' }}</p><p class="mt-1 text-xs text-[#6e6e73]">{{ $session->ip_address ?: 'IP bilgisi yok' }} · {{ \Illuminate\Support\Carbon::createFromTimestamp($session->last_activity)->diffForHumans() }}</p></div>@if ($session->is_current)<span class="rounded-full bg-[#0b6e4f]/10 px-3 py-1.5 text-xs font-semibold text-[#0b6e4f]">Bu cihaz</span>@endif</div>
-                @empty
-                    <p class="mt-4 text-sm text-[#6e6e73]">Aktif oturum bilgisi bulunamadı.</p>
-                @endforelse
-            </section>
-        </section>
-    </div>
-</main>
+            <aside class="fb-side-column">
+                <section class="fb-panel"><h2 class="fb-panel-title"><span>Bildirimler</span><a href="{{ route('notifications.index') }}">Tümü ↗</a></h2><div class="fb-note-list">
+                    @forelse ($announcements as $announcement)
+                        <a href="{{ route('notifications.index') }}" class="fb-note"><small>{{ $announcement->pivot->read_at ? 'Okundu' : 'Yeni' }}</small><strong class="mt-1 block text-sm">{{ $announcement->title }}</strong><p>{{ $announcement->body }}</p></a>
+                    @empty
+                        <p class="text-sm text-[var(--fb-muted)]">Yeni bildirimin yok.</p>
+                    @endforelse
+                </div></section>
+                <section class="fb-panel"><h2 class="fb-panel-title"><span>Mesajlar</span><a href="{{ route('account.messages') }}">Tümü ↗</a></h2><div class="fb-note-list">
+                    @forelse ($messages as $message)
+                        <a href="{{ route('account.messages') }}" class="fb-note"><small>{{ $message->status === 'closed' ? 'Yanıtlandı' : 'Açık' }} · {{ $message->created_at?->diffForHumans() }}</small><strong class="mt-1 block text-sm">{{ $message->subject }}</strong></a>
+                    @empty
+                        <p class="text-sm text-[var(--fb-muted)]">Henüz mesajın yok.</p>
+                    @endforelse
+                </div></section>
+                <section class="fb-panel"><h2 class="fb-panel-title"><span>Aktif oturum</span><a href="{{ route('account.sessions') }}">Yönet ↗</a></h2>
+                    @forelse ($sessions as $session)
+                        <div class="mt-4 border-b border-[var(--fb-line)] pb-3 last:border-0 last:pb-0"><strong class="block truncate text-sm">{{ $session->user_agent ?: 'Bilinmeyen cihaz' }}</strong><small class="mt-1 block text-[var(--fb-muted)]">{{ $session->ip_address ?: 'IP bilgisi yok' }} · {{ \Illuminate\Support\Carbon::createFromTimestamp($session->last_activity)->diffForHumans() }}</small>@if ($session->is_current)<span class="mt-2 inline-flex bg-[var(--fb-signal)] px-2 py-1 font-mono text-[10px] uppercase tracking-[.1em] text-[var(--fb-signal-ink)]">Bu cihaz</span>@endif</div>
+                    @empty
+                        <p class="mt-4 text-sm text-[var(--fb-muted)]">Aktif oturum bilgisi bulunamadı.</p>
+                    @endforelse
+                </section>
+            </aside>
+        </div>
+    </main>
 @endsection

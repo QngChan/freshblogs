@@ -240,3 +240,25 @@ php artisan schedule:work
 - Vercel frozen install hatasının nedeni `package.json` içindeki Giphy paketlerinin `pnpm-lock.yaml` importer/specifier alanlarında bulunmamasıydı.
 - `pnpm.cmd install --lockfile-only` ile lockfile yenilendi; ardından `pnpm.cmd install --frozen-lockfile` başarıyla tamamlandı.
 - `pnpm.cmd run build` başarılı; Vercel'in `pnpm install` adımı artık `ERR_PNPM_OUTDATED_LOCKFILE` vermemeli.
+
+## 2026-12-24 — Fresh Signal tam frontend yenilemesi
+
+- Kullanıcının “hiçbir eski frontend kalmasın” talebiyle public marketing, auth, authenticated app, admin, account, settings, post reading/editor, author, archive, contact, error ve maintenance Blade yüzeyleri Fresh Signal tasarım sistemine geçirildi.
+- Yeni ortak sistem `resources/css/app.css` içinde siyah/beyaz temel, mint sinyal rengi, hairline grid, monospaced metadata, numaralı sidebar, keskin dikdörtgen paneller, erişilebilir focus durumları ve `prefers-reduced-motion` kurallarıyla tanımlandı.
+- Marketing ana sayfası yeniden yazıldı: editorial hero, mouse-follow maskot, canlı sinyal paneli, sonsuz sağdan-sola kapak marquee, popüler yazı listesi, konu haritası, arama alanı, metrikler ve CTA artık yeni görsel dilde.
+- Giriş/kayıt/şifre/2FA ekranları yeni siyah sinyal + beyaz form düzenine; giriş yapılmış sayfalar numaralı sidebar ve mobil yatay menüye; admin sayfaları operasyon sidebar'ına taşındı.
+- Feed, dashboard, post detay/okuma modu, post editörü, yorumlar/Giphy, bildirimler, mesajlar, okuma listesi, oturumlar, profil, güvenlik, görünüm, iletişim, yazar, arşiv, moderasyon ve sistem logları eski yuvarlak kart düzeninden çıkarıldı.
+- İşlevsel davranışlar korunuyor: Giphy yorum/yanıt picker, web push, passkey, post taslak otomatik kaydı, canlı arama, feed load-more, reactions, bookmark, poll ve okuma modu.
+- Doğrulama turu: `php artisan view:cache` başarılı. Build/test/Pint ve browser smoke bu frontend diliminin sonunda tekrar çalıştırılacak.
+
+### Son doğrulama
+
+- `vendor/bin/pint --dirty --format agent` başarılı.
+- `php artisan view:cache` başarılı.
+- `php artisan test --compact` başarılı: 58 test, 194 assertion.
+- `pnpm.cmd run build` başarılı; `pnpm.cmd run types:check` başarılı.
+- `git diff --check` başarılı; Blade view'larda eski yuvarlak/palet sınıfı taramasında yalnızca okuma modu JS içindeki yardımcı utility ve route pattern'leri kaldı, görünür eski sayfa kabuğu kalmadı.
+- Tarayıcı smoke testi local MySQL bağlantısı kapalı olduğu için landing render'ına ulaşmadan 500 verdi. `MySQL80`, `wampmariadb64` ve `wampmysqld64` servisleri duruyor; bu oturumda servis başlatma yetkisi yok. WAMP/MySQL açıldığında `php artisan serve` ile tekrar görsel kontrol yapılmalı.
+- Devam eden doğrulama turunda WAMP içindeki MySQL 8.4.7 binary'si geçici foreground süreç olarak 3306'da başlatıldı; gerçek tarayıcı render'ı doğrulandı. Landing, login, feed, dashboard, admin dashboard, post reading mode ve post editor ekranları yeni tasarımda görsel olarak kontrol edildi; açık/koyu tema geçişi de landing üzerinde doğrulandı.
+- Landing hero'nun sağ sinyal paneline en popüler üç yazı kompakt liste olarak eklendi; aşağıdaki editoryal popüler yazı listesi ve kapak marquee korunuyor.
+- Hero değişikliği sonrası tekrar browser smoke yapıldı; açık tema görünümünde sinyal paneli, maskot ve sağ kolondaki popüler yazı listesi taşmasız render edildi.

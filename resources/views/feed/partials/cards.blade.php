@@ -1,3 +1,12 @@
 @foreach ($posts as $post)
-<article class="group rounded-3xl border border-black/10 bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-black/5 sm:p-6"><div class="mb-4 flex flex-wrap items-center gap-2 text-xs text-[#515154]"><a href="{{ route('authors.show', $post->author) }}" class="font-semibold text-[#1d1d1f] hover:text-[#0b6e4f]">{{ $post->author->name }}</a><span aria-hidden="true">·</span><span>{{ $post->published_at?->diffForHumans() }}</span>@foreach ($post->categories as $category)<span class="rounded-full bg-[#0b6e4f]/10 px-2.5 py-1 font-medium text-[#0b6e4f]">{{ $category->name }}</span>@endforeach</div><a href="{{ route('posts.show', $post) }}" class="block"><h2 class="max-w-3xl text-2xl font-semibold tracking-[-0.03em] transition group-hover:text-[#0b6e4f]">{{ $post->title }}</h2><p class="mt-3 max-w-3xl text-sm leading-6 text-[#515154]">{{ $post->excerpt }}</p></a><div class="mt-5 flex items-center gap-5 text-xs font-medium text-[#515154]"><span>◷ {{ $post->read_time_minutes }} dk okuma</span><span>◌ {{ $post->comments_count }}</span><span>↗ {{ $post->reactions_count }}</span><a href="{{ route('posts.show', $post) }}" class="ml-auto inline-flex min-h-10 items-center gap-1 text-[#0b6e4f]">Oku →</a></div></article>
+    <article class="fb-post-card">
+        <span class="fb-feed-index">{{ str_pad((string) $post->id, 2, '0', STR_PAD_LEFT) }}</span>
+        <span>
+            <span class="fb-card-kicker">{{ $post->author->name }} · {{ $post->published_at?->diffForHumans() }}</span>
+            <h3><a href="{{ route('posts.show', $post) }}">{{ $post->title }}</a></h3>
+            <p>{{ $post->excerpt }}</p>
+            <span class="fb-post-card-meta"><span>{{ $post->read_time_minutes }} dk okuma</span><span>{{ $post->comments_count }} yorum</span><span>{{ $post->reactions_count }} beğeni</span>@foreach ($post->categories->take(2) as $category)<span>#{{ $category->name }}</span>@endforeach</span>
+        </span>
+        <a href="{{ route('posts.show', $post) }}" class="fb-card-arrow" aria-label="{{ $post->title }} yazısını oku">↗</a>
+    </article>
 @endforeach
