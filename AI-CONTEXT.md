@@ -262,3 +262,15 @@ php artisan schedule:work
 - Devam eden doğrulama turunda WAMP içindeki MySQL 8.4.7 binary'si geçici foreground süreç olarak 3306'da başlatıldı; gerçek tarayıcı render'ı doğrulandı. Landing, login, feed, dashboard, admin dashboard, post reading mode ve post editor ekranları yeni tasarımda görsel olarak kontrol edildi; açık/koyu tema geçişi de landing üzerinde doğrulandı.
 - Landing hero'nun sağ sinyal paneline en popüler üç yazı kompakt liste olarak eklendi; aşağıdaki editoryal popüler yazı listesi ve kapak marquee korunuyor.
 - Hero değişikliği sonrası tekrar browser smoke yapıldı; açık tema görünümünde sinyal paneli, maskot ve sağ kolondaki popüler yazı listesi taşmasız render edildi.
+
+## 2026-12-24 — Vercel Wayfinder PHP yokluğu düzeltmesi
+
+- Vercel build logundaki hata incelendi: `@laravel/vite-plugin-wayfinder` `buildStart` aşamasında `php artisan wayfinder:generate --with-form` çağırıyor, ancak Vercel Node build ortamında `php` binary'si bulunmuyor.
+- `vite.config.ts` artık PHP binary'sini güvenli biçimde kontrol ediyor; PHP mevcutsa yerel geliştirmede Wayfinder otomatik üretimi sürüyor, PHP yoksa Vercel derlemesi üretilmiş tipleri kullanarak devam ediyor.
+- `resources/js/actions`, `resources/js/routes` ve `resources/js/wayfinder` üretilmiş Wayfinder çıktıları repoya dahil edilebilsin diye `.gitignore` içinden çıkarıldı.
+- Doğrulama: PHP mevcut yerel build başarılı; PHP PATH'ten çıkarılarak yapılan Vercel-benzeri build de başarılı; `pnpm.cmd run build` toplamda başarılı.
+
+### Bu işin sonraki adımı
+
+1. Değişiklikleri GitHub `main` branch'ine gönderip Vercel deployment'ını yeniden tetiklemek.
+2. Route değişikliklerinden sonra yerelde `php artisan wayfinder:generate --with-form --no-interaction` çalıştırıp üretilmiş dosyaları güncel tutmak.
