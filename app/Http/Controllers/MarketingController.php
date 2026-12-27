@@ -13,23 +13,17 @@ class MarketingController extends Controller
     public function __invoke(): View
     {
         return view('marketing.home', [
-            'featuredPosts' => Post::query()
-                ->published()
-                ->with('author:id,name')
-                ->latest('published_at')
-                ->limit(6)
-                ->get(),
             'popularPosts' => Post::query()
                 ->published()
                 ->with('author:id,name')
-                ->withCount('reactions')
+                ->withCount(['reactions' => fn (Builder $query): Builder => $query->where('reaction', 'up')])
                 ->orderByDesc('reactions_count')
                 ->orderByDesc('views')
                 ->latest('published_at')
                 ->limit(5)
                 ->get(),
             'popularCategories' => Category::query()
-                ->withCount('posts')
+                ->withCount(['posts' => fn (Builder $query): Builder => $query->published()])
                 ->orderByDesc('posts_count')
                 ->orderBy('name')
                 ->limit(10)

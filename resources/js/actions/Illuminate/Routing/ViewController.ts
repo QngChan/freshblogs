@@ -80,72 +80,72 @@ ViewController535fd093ca1d5254af5dc12ac208e8d5.head = (options?: RouteQueryOptio
     /**
 * @see \Illuminate\Routing\ViewController::__invoke
  * @see vendor/laravel/framework/src/Illuminate/Routing/ViewController.php:32
- * @route '/maintenance'
+ * @route '/kvkk'
  */
-const ViewController18b688792014c8916cd3a3f035042beb = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: ViewController18b688792014c8916cd3a3f035042beb.url(options),
+const ViewController75420127ca481c86b09be6434c74158a = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: ViewController75420127ca481c86b09be6434c74158a.url(options),
     method: 'get',
 })
 
-ViewController18b688792014c8916cd3a3f035042beb.definition = {
+ViewController75420127ca481c86b09be6434c74158a.definition = {
     methods: ["get","head"],
-    url: '/maintenance',
+    url: '/kvkk',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
 * @see \Illuminate\Routing\ViewController::__invoke
  * @see vendor/laravel/framework/src/Illuminate/Routing/ViewController.php:32
- * @route '/maintenance'
+ * @route '/kvkk'
  */
-ViewController18b688792014c8916cd3a3f035042beb.url = (options?: RouteQueryOptions) => {
-    return ViewController18b688792014c8916cd3a3f035042beb.definition.url + queryParams(options)
+ViewController75420127ca481c86b09be6434c74158a.url = (options?: RouteQueryOptions) => {
+    return ViewController75420127ca481c86b09be6434c74158a.definition.url + queryParams(options)
 }
 
 /**
 * @see \Illuminate\Routing\ViewController::__invoke
  * @see vendor/laravel/framework/src/Illuminate/Routing/ViewController.php:32
- * @route '/maintenance'
+ * @route '/kvkk'
  */
-ViewController18b688792014c8916cd3a3f035042beb.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: ViewController18b688792014c8916cd3a3f035042beb.url(options),
+ViewController75420127ca481c86b09be6434c74158a.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: ViewController75420127ca481c86b09be6434c74158a.url(options),
     method: 'get',
 })
 /**
 * @see \Illuminate\Routing\ViewController::__invoke
  * @see vendor/laravel/framework/src/Illuminate/Routing/ViewController.php:32
- * @route '/maintenance'
+ * @route '/kvkk'
  */
-ViewController18b688792014c8916cd3a3f035042beb.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: ViewController18b688792014c8916cd3a3f035042beb.url(options),
+ViewController75420127ca481c86b09be6434c74158a.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: ViewController75420127ca481c86b09be6434c74158a.url(options),
     method: 'head',
 })
 
     /**
 * @see \Illuminate\Routing\ViewController::__invoke
  * @see vendor/laravel/framework/src/Illuminate/Routing/ViewController.php:32
- * @route '/maintenance'
+ * @route '/kvkk'
  */
-    const ViewController18b688792014c8916cd3a3f035042bebForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-        action: ViewController18b688792014c8916cd3a3f035042beb.url(options),
+    const ViewController75420127ca481c86b09be6434c74158aForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: ViewController75420127ca481c86b09be6434c74158a.url(options),
         method: 'get',
     })
 
             /**
 * @see \Illuminate\Routing\ViewController::__invoke
  * @see vendor/laravel/framework/src/Illuminate/Routing/ViewController.php:32
- * @route '/maintenance'
+ * @route '/kvkk'
  */
-        ViewController18b688792014c8916cd3a3f035042bebForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: ViewController18b688792014c8916cd3a3f035042beb.url(options),
+        ViewController75420127ca481c86b09be6434c74158aForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: ViewController75420127ca481c86b09be6434c74158a.url(options),
             method: 'get',
         })
             /**
 * @see \Illuminate\Routing\ViewController::__invoke
  * @see vendor/laravel/framework/src/Illuminate/Routing/ViewController.php:32
- * @route '/maintenance'
+ * @route '/kvkk'
  */
-        ViewController18b688792014c8916cd3a3f035042bebForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: ViewController18b688792014c8916cd3a3f035042beb.url({
+        ViewController75420127ca481c86b09be6434c74158aForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: ViewController75420127ca481c86b09be6434c74158a.url({
                         [options?.mergeQuery ? 'mergeQuery' : 'query']: {
                             _method: 'HEAD',
                             ...(options?.query ?? options?.mergeQuery ?? {}),
@@ -154,7 +154,7 @@ ViewController18b688792014c8916cd3a3f035042beb.head = (options?: RouteQueryOptio
             method: 'get',
         })
     
-    ViewController18b688792014c8916cd3a3f035042beb.form = ViewController18b688792014c8916cd3a3f035042bebForm
+    ViewController75420127ca481c86b09be6434c74158a.form = ViewController75420127ca481c86b09be6434c74158aForm
     /**
 * @see \Illuminate\Routing\ViewController::__invoke
  * @see vendor/laravel/framework/src/Illuminate/Routing/ViewController.php:32
@@ -242,7 +242,7 @@ ViewControllere19ee86e9cf603ce1a59a1ec5d21dec5.head = (options?: RouteQueryOptio
 */
 const ViewController = {
     '/about': ViewController535fd093ca1d5254af5dc12ac208e8d5,
-    '/maintenance': ViewController18b688792014c8916cd3a3f035042beb,
+    '/kvkk': ViewController75420127ca481c86b09be6434c74158a,
     '/settings/appearance': ViewControllere19ee86e9cf603ce1a59a1ec5d21dec5,
 }
 

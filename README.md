@@ -1,84 +1,95 @@
 # Fresh Blogs
 
-Fresh Blogs, Reddit benzeri sıralanabilir akış deneyimine sahip; teknoloji, tasarım ve üretkenlik odaklı bir blog uygulamasıdır.
+Teknoloji, tasarım ve üretkenlik üzerine, herkesin yazabildiği bir blog. Laravel 13, Blade ve Tailwind CSS 4 ile yazıldı; veritabanı bilgisayarında yerel çalışır.
 
-## Teknoloji
-
-- Laravel 13 ve PHP 8.5
-- MySQL 8+
-- Blade, Tailwind CSS 4 ve Vite
-- Laravel Fortify, 2FA ve passkey desteği
-- Minishlink Web Push ve VAPID desteği
+GitHub: https://github.com/QngChan/freshblogs
 
 ## Kurulum
 
-1. Projeyi klonlayın ve `composer install` çalıştırın.
-2. `.env.example` dosyasını `.env` olarak kopyalayın.
-3. `freshblogs` adlı MySQL veritabanını oluşturun ve `.env` içindeki `DB_*` değerlerini ayarlayın.
-4. `FRESHBLOGS_SEED_PASSWORD` ve gerekiyorsa `FRESHBLOGS_DEMO_PASSWORD` değerlerini güçlü parolalarla doldurun.
-5. `php artisan key:generate` çalıştırın.
-6. `php artisan migrate --seed --no-interaction` çalıştırın.
-7. Geliştirme sunucusunu `composer run dev` ile başlatın.
+Gerekenler: **PHP 8.4+** (pdo_sqlite, openssl, mbstring, fileinfo), **Composer**, **Node.js 22+**.
 
-Alternatif olarak `database/freshblogs.sql` dosyası yalnızca veritabanı şemasını içe aktarmak için kullanılabilir. Uygulama tablolarını ve örnek verileri oluşturmanın önerilen yolu migration ve seeder komutudur.
-
-## Demo veri seti
-
-Normal `db:seed` akışını ağırlaştırmamak için büyük demo veri seti ayrı bir komutla üretilir:
+Proje klasöründe tek komut:
 
 ```bash
-php artisan demo:seed --fresh
+composer setup
 ```
 
-Bu komut 1000 demo kullanıcısı, 1000 gerçekçi Türkçe teknoloji/tasarım/üretkenlik yazısı, her yazı için ağırlıklı izlenme ve beğeni verisi, 5000 yorum, 5000 yanıt ve 500 WebP kapak görseli üretir. Demo hesapların parolası `.env` içindeki `FRESHBLOGS_DEMO_PASSWORD` veya `FRESHBLOGS_SEED_PASSWORD` değeridir.
+Bu komut paketleri kurar, `.env` dosyasını ve anahtarları oluşturur, `database/database.sqlite` dosyasını hazırlar, tabloları ve örnek verileri ekler, arayüzü derler.
 
-Kapakları veriyi yeniden oluşturmadan tamamlamak için:
+Başlatmak için:
 
 ```bash
-php artisan demo:seed --covers-only --covers=500
+composer dev
 ```
 
-Yalnızca veritabanı verisini oluşturmak için `--skip-covers` kullanılabilir. Mevcut demo verisini silip yeniden üretmek için `--fresh` zorunludur.
+Siteyi **http://localhost:8000** adresinden aç (passkey'in çalışması için `127.0.0.1` değil `localhost` kullan). `composer dev`; sunucuyu, kuyruğu, zamanlayıcıyı ve Vite'ı birlikte çalıştırır. Durdurmak için `Ctrl+C`.
 
-## Örnek hesaplar
+### Adım adım kurulum
 
-Seeder aşağıdaki hesapları oluşturur. Tüm hesapların parolası `.env` içindeki `FRESHBLOGS_SEED_PASSWORD` değeridir:
+```bash
+composer install
+copy .env.example .env
+php artisan key:generate
+php artisan webpush:keys
+php artisan migrate --seed
+php artisan storage:link
+npm ci
+npm run build
+```
+
+## Giriş bilgileri
+
+Tüm örnek hesapların parolası: `FreshBlogs2026!`
+
+Daha önce kurulmuş bir veritabanında bu parola geçmiyorsa `php artisan db:seed --class=UserSeeder` hesapları eşitler; diğer verilere dokunmaz.
 
 | Rol | E-posta |
 | --- | --- |
-| Admin | admin@freshblogs.test |
-| İçerik yöneticisi | editor@freshblogs.test |
+| Yönetici | admin@freshblogs.test |
+| Editör (içerik yöneticisi) | editor@freshblogs.test |
 | Kullanıcı | user@freshblogs.test |
+| Kullanıcı | deniz@freshblogs.test |
 
-## Temel akışlar
+## MySQL kullanmak istersen
 
-- Her kullanıcı yazı oluşturabilir; yazılar taslak, yayınlanmış veya arşivlenmiş olabilir.
-- Feed arama, kategori ve sıralama filtreleriyle server-side çalışır.
-- Yazı, yorum/yanıt, post ve yorum reaksiyonu, kaydetme, okuma geçmişi ve raporlama desteklenir.
-- Yazar profilleri, takip, en iyi yanıt, yazı içi anket, RSS, canlı arama, arşiv/trend bağlantıları ve sosyal paylaşım bulunur.
-- Yazı editörü kapak görseli/GIF, otomatik taslak saklama ve bölüm başlıklarından içindekiler üretimini destekler.
-- Admin panelinde yazı yönetimi, duyurular, iletişim mesajları ve site ayarları bulunur.
-- Admin tarafında moderasyon raporları, etkinlik günlüğü, bakım modu ve 2FA/passkey altyapısı bulunur.
-- Hesap güvenliği bölümünde açık oturumlar listelenebilir ve mevcut oturum dışındaki kullanıcı oturumları kapatılabilir.
-- Bakım modu ziyaretçileri bakım ekranına yönlendirir; admin ve giriş ekranları açık kalır.
-- Blade sayfaları Türkçe, responsive, açık/koyu tema uyumlu ve reduced-motion dostudur.
-- Profil, güvenlik ve görünüm ayarları da Blade olarak sunulur; passkey WebAuthn işlemi küçük bir Vite JavaScript adasıyla çalışır.
-- Yorum GIF'leri, çoklu yazı görselleri, yorum moderasyon denemeleri ve exception log ekranları bulunur.
-- Admin duyuruları rol hedefleme, zamanlama, aksiyon bağlantısı ve web push kuyruğu destekler.
+Varsayılan veritabanı SQLite dosyasıdır. Yerel MySQL (XAMPP, WAMP) için `freshblogs` adında boş bir veritabanı oluştur, `.env` içinde şunları ayarla:
 
-Web Push için `.env` dosyasına `WEBPUSH_SUBJECT`, `WEBPUSH_PUBLIC_KEY` ve `WEBPUSH_PRIVATE_KEY` değerlerini ekleyin. Kuyruk için `php artisan queue:work`, zamanlanmış push görevi için `php artisan schedule:work` çalıştırın.
-
-## Giphy yorumları
-
-Yorum ve yanıt formlarında local GIF yükleme kaldırılmıştır. GIF seçimi yalnızca resmi Giphy Web SDK picker'ı üzerinden yapılır. `.env` içinde `GIPHY_API_KEY` tanımlı olmalıdır.
-
-## Doğrulama
-
-```text
-php artisan test --compact
-vendor/bin/pint --format agent
-npm.cmd run types:check
-npm.cmd run build
+```ini
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=freshblogs
+DB_USERNAME=root
+DB_PASSWORD=
 ```
 
-Proje kararları ve ilerleme notları `PROJE-SURECI.md` dosyasında tutulur.
+Ardından `php artisan migrate --seed` çalıştır **veya** `database/freshblogs.sql` dosyasını phpMyAdmin'den içe aktar. SQL dosyası tabloları ve örnek verileri birlikte içerir; kapak görselleri için ayrıca `php artisan db:seed` gerekir.
+
+## Bilmen gerekenler
+
+- **Push bildirimi:** Bildirimler sayfasından izin ver, ardından yönetim panelinde "push" işaretli bir duyuru gönder. İnternet bağlantısı ve `composer dev` açık olmalı.
+- **E-postalar:** Yerelde gerçek e-posta gönderilmez; `storage/logs/laravel.log` dosyasına yazılır.
+- **GIF seçici:** `.env` içine `GIPHY_API_KEY` eklenirse çalışır. Anahtar yoksa yorumlar GIF'siz çalışmaya devam eder.
+- **Büyük demo verisi (isteğe bağlı):** `php artisan demo:seed --users=100 --posts=100 --skip-covers`
+- **Bakım modu:** Yönetim > Site ayarları.
+
+## Klasörler
+
+| Klasör | İçerik |
+| --- | --- |
+| `app/Http/Controllers` | Sayfaların işlemleri (`Admin/` yönetim paneli) |
+| `app/Services` | Bildirim, yayınlama, yorum denetimi gibi ortak işler |
+| `app/Models` | Veritabanı modelleri |
+| `resources/views` | Blade sayfaları |
+| `resources/js/features` | Sayfalara özel küçük JavaScript dosyaları |
+| `database/seeders` | Örnek veri, yazı metinleri (`content/`) ve kapaklar (`covers/`) |
+| `docs` | Tasarım notları ve geliştirme günlüğü |
+| `tests` | Pest testleri |
+
+## Testler
+
+```bash
+php artisan test
+```
+
+Projenin nasıl geliştirildiği ve özellik listesi `PROJE-SURECI.md` dosyasındadır.

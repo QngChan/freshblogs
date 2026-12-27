@@ -39,3 +39,13 @@ it('lists and closes only sessions owned by the authenticated user', function ()
     $this->assertDatabaseMissing('sessions', ['id' => 'user-session']);
     $this->assertDatabaseHas('sessions', ['id' => 'other-session']);
 });
+
+it('closes the other sessions and invalidates remember-me cookies', function () {
+    $user = User::factory()->create(['remember_token' => 'eski-anahtar']);
+    DB::table('sessions')->insert(['id' => 'telefon', 'user_id' => $user->id, 'payload' => 'payload', 'last_activity' => now()->timestamp]);
+
+    $this->actingAs($user)->delete(route('account.sessions.destroy-others'))->assertRedirect();
+
+    $this->assertDatabaseMissing('sessions', ['id' => 'telefon']);
+    expect($user->fresh()->remember_token)->not->toBe('eski-anahtar');
+});

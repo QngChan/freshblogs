@@ -3,5 +3,23 @@
 @section('title', 'Etkinlik günlüğü · Fresh Blogs')
 
 @section('content')
-    <div class="fb-admin-content"><header class="fb-page-header"><div><span class="fb-mono-label">Denetim izi / Audit</span><h1 class="fb-page-title">Etkinlik günlüğü.</h1></div></header><div class="fb-post-list mt-8">@forelse ($logs as $log)<div class="fb-post-card"><span class="fb-feed-index">{{ $log->created_at->format('d.m') }}</span><span><h3>{{ $log->description }}</h3><span class="fb-post-card-meta"><span>{{ $log->user?->name ?? 'Sistem' }}</span><span>{{ $log->action }}</span><span>{{ $log->ip_address ?? 'IP yok' }}</span></span></span><span class="fb-card-kicker">{{ $log->created_at->format('H:i') }}</span></div>@empty<div class="fb-empty">Henüz etkinlik kaydı yok.</div>@endforelse</div><div class="mt-6">{{ $logs->links() }}</div></div>
+    <div class="fb-admin-content">
+        <header class="fb-page-header"><div><h1 class="fb-page-title">Etkinlik günlüğü</h1></div></header>
+        <form method="GET" class="fb-ops-filter">
+            <label class="fb-ops-filter-search"><span>Ara</span><input type="search" name="q" value="{{ request('q') }}" class="fb-input" placeholder="Açıklama, kullanıcı veya IP"></label>
+            <label><span>İşlem</span><select name="action" class="fb-input"><option value="">Tümü</option>@foreach ($actions as $action)<option value="{{ $action }}" @selected(request('action') === $action)>{{ $action }}</option>@endforeach</select></label>
+            <label><span>Başlangıç</span><input type="date" name="from" value="{{ request('from') }}" class="fb-input"></label>
+            <label><span>Bitiş</span><input type="date" name="to" value="{{ request('to') }}" class="fb-input"></label>
+            <button type="submit" class="fb-button">Filtrele</button>
+        </form>
+        @if ($logs->isEmpty())
+            <div class="fb-empty mt-6"><strong>Kayıt bulunamadı.</strong></div>
+        @else
+            <div class="fb-ops-table-wrap mt-6"><table class="fb-ops-table">
+                <thead><tr><th scope="col">Tarih</th><th scope="col">Açıklama</th><th scope="col">Kullanıcı</th><th scope="col" class="is-optional">İşlem</th><th scope="col" class="is-optional">IP</th></tr></thead>
+                <tbody>@foreach ($logs as $log)<tr><td class="is-nowrap">{{ $log->created_at->format('d.m.Y H:i') }}</td><td>{{ $log->description }}</td><td>{{ $log->user?->name ?? 'Sistem' }}</td><td class="is-optional"><code>{{ $log->action }}</code></td><td class="is-optional">{{ $log->ip_address ?? '—' }}</td></tr>@endforeach</tbody>
+            </table></div>
+            <div class="mt-6">{{ $logs->links() }}</div>
+        @endif
+    </div>
 @endsection

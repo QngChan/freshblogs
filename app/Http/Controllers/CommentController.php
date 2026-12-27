@@ -26,6 +26,12 @@ class CommentController extends Controller
         abort_if($parent !== null && $parent->post_id !== $post->id, 404);
         abort_if($quotedComment !== null && $quotedComment->post_id !== $post->id, 404);
 
+        // Yorumlar iki seviyelidir: yanıta verilen yanıt aynı ana yorumun altına, alıntıyla eklenir.
+        if ($parent?->parent_id !== null) {
+            $quotedComment ??= $parent;
+            $parent = $parent->parent;
+        }
+
         $body = trim($data['body'] ?? '');
         $matchedCategories = $body !== ''
             ? app(CommentModerationService::class)->matchingCategories($body)
@@ -41,10 +47,10 @@ class CommentController extends Controller
 
             throw ValidationException::withMessages([
                 'body' => 'Yorumun yayınlanmadı. Uygunsuz içerikleri düzenleyip tekrar deneyebilirsin.',
-            ]);
+            ])->redirectTo(url()->previous().'#yorumlar');
         }
 
-        $post->comments()->create([
+        $comment = $post->comments()->create([
             'user_id' => $request->user()->id,
             'parent_id' => $parent?->id,
             'quoted_comment_id' => $quotedComment?->id,
@@ -53,14 +59,14 @@ class CommentController extends Controller
             'status' => 'visible',
         ]);
 
-        return back()->with('success', 'Yorumun yayınlandı.');
+        return back()->withFragment("comment-{$comment->id}")->with('success', 'Yorumun yayınlandı.');
     }
 
     public function update(Request $request, Comment $comment): RedirectResponse
     {
         Gate::authorize('update', $comment);
         $data = $request->validate([
-            'body' => ['required_without:giphy_id', 'nullable', 'string', 'min:2', 'max:500'],
+            'body' => ['nullable', 'string', 'min:2', 'max:500'],
             'giphy_id' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9_-]+$/'],
             'remove_gif' => ['nullable', 'boolean'],
         ]);
@@ -77,6 +83,11 @@ class CommentController extends Controller
         }
 
         $body = trim($data['body'] ?? '');
+
+        if ($body === '' && $giphyId === null) {
+            throw ValidationException::withMessages(['body' => 'Yorum boş olamaz; metin yaz veya GIF ekle.'])->redirectTo(url()->previous().'#yorumlar');
+        }
+
         $matchedCategories = $body !== ''
             ? app(CommentModerationService::class)->matchingCategories($body)
             : [];
@@ -91,7 +102,7 @@ class CommentController extends Controller
 
             throw ValidationException::withMessages([
                 'body' => 'Yorum güncellenmedi. Uygunsuz içerikleri düzenleyip tekrar deneyebilirsin.',
-            ]);
+            ])->redirectTo(url()->previous().'#yorumlar');
         }
 
         $comment->update([
@@ -99,7 +110,7 @@ class CommentController extends Controller
             'giphy_id' => $giphyId,
         ]);
 
-        return back()->with('success', 'Yorumun güncellendi.');
+        return back()->withFragment("comment-{$comment->id}")->with('success', 'Yorumun güncellendi.');
     }
 
     public function destroy(Request $request, Comment $comment): RedirectResponse
@@ -107,11 +118,12 @@ class CommentController extends Controller
         Gate::authorize('delete', $comment);
         $comment->delete();
 
-        return back()->with('success', 'Yorumun silindi.');
+        return back()->withFragment('yorumlar')->with('success', 'Yorumun silindi.');
     }
 
     public function react(Request $request, Comment $comment): RedirectResponse
     {
+        abort_unless($comment->status === 'visible' && $comment->post->isPublished(), 404);
         $data = $request->validate(['reaction' => ['required', 'in:up,down']]);
         $existing = CommentReaction::query()->whereBelongsTo($request->user(), 'user')->whereBelongsTo($comment)->first();
 
@@ -124,11 +136,13 @@ class CommentController extends Controller
             );
         }
 
-        return back();
+        return back()->withFragment("comment-{$comment->id}");
     }
 
     public function report(Request $request, Comment $comment): RedirectResponse
     {
+        abort_unless($comment->status === 'visible' && $comment->post->isPublished(), 404);
+        abort_if($comment->user_id === $request->user()->id, 403);
         $data = $request->validate([
             'reason' => ['required', 'in:spam,abuse,other'],
             'details' => ['nullable', 'string', 'max:500'],
@@ -138,7 +152,7 @@ class CommentController extends Controller
             $data,
         );
 
-        return back()->with('success', 'Yorum raporlandı.');
+        return back()->withFragment("comment-{$comment->id}")->with('success', 'Yorum raporlandı. Editörlerimiz inceleyecek.');
     }
 
     public function accountComments(Request $request): View
@@ -151,9 +165,13 @@ class CommentController extends Controller
     public function markBest(Request $request, Comment $comment): RedirectResponse
     {
         abort_unless($request->user()->id === $comment->post->user_id || $request->user()->canManageContent(), 403);
-        $comment->post->comments()->update(['is_best' => false]);
-        $comment->update(['is_best' => true]);
+        $isBest = ! $comment->is_best;
+        // Seçim yorumun içeriğini değiştirmediği için "düzenlendi" sayılmasın diye tarih güncellenmez.
+        Comment::withoutTimestamps(function () use ($comment, $isBest): void {
+            $comment->post->comments()->where('is_best', true)->update(['is_best' => false]);
+            $comment->update(['is_best' => $isBest]);
+        });
 
-        return back()->with('success', 'En iyi yanıt seçildi.');
+        return back()->withFragment("comment-{$comment->id}")->with('success', $isBest ? 'En iyi yanıt seçildi.' : 'En iyi yanıt seçimi kaldırıldı.');
     }
 }

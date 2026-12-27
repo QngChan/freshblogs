@@ -1,64 +1,29 @@
 import { gsap } from 'gsap';
 
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const revealItems = document.querySelectorAll('[data-reveal]');
-const marketingPage = document.querySelector('.marketing-page');
+const { classList } = document.documentElement;
+const motionIsOff = classList.contains('no-motion');
+const distance = classList.contains('less-motion') ? 0 : 24;
+const belowFold = [...document.querySelectorAll('[data-reveal]')].filter((item) => item.getBoundingClientRect().top > window.innerHeight);
 
-if (!reducedMotion) {
-    marketingPage?.classList.add('motion-enabled');
-}
+// Yalnızca ekranın altında kalan yazılar gizlenir; betik çalışmazsa her şey görünür kalır.
+if (!motionIsOff && belowFold.length) {
+    gsap.set(belowFold, { autoAlpha: 0, y: distance });
 
-if (!reducedMotion && revealItems.length) {
-    const observer = new IntersectionObserver((entries, currentObserver) => {
-        entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-
-            gsap.fromTo(entry.target, { autoAlpha: 0, y: 28 }, {
-                autoAlpha: 1,
-                y: 0,
-                duration: 0.8,
-                ease: 'power3.out',
-                delay: Number(entry.target.dataset.revealDelay || 0),
-            });
-            currentObserver.unobserve(entry.target);
-        });
-    }, { threshold: 0.12 });
-
-    revealItems.forEach((item) => observer.observe(item));
-} else {
-    revealItems.forEach((item) => {
-        item.style.opacity = '1';
-        item.style.visibility = 'visible';
+    const observer = new IntersectionObserver((entries) => {
+        const visible = entries.filter((entry) => entry.isIntersecting).map((entry) => entry.target);
+        if (!visible.length) return;
+        visible.forEach((item) => observer.unobserve(item));
+        gsap.to(visible, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.08, clearProps: 'all' });
     });
+    belowFold.forEach((item) => observer.observe(item));
 }
-
-const mascot = document.querySelector('[data-mascot]');
-
-if (mascot && !reducedMotion) {
-    const eyes = mascot.querySelectorAll('.marketing-mascot-eye');
-    const hero = mascot.closest('.marketing-hero');
-
-    hero?.addEventListener('pointermove', (event) => {
-        const bounds = hero.getBoundingClientRect();
-        const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-        const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-
-        gsap.to(mascot, { x: x * 28, y: y * 22, duration: 0.7, ease: 'power3.out', overwrite: true });
-        eyes.forEach((eye) => gsap.to(eye, { x: x * 8, y: y * 6, duration: 0.35, ease: 'power2.out', overwrite: true }));
-    });
-}
-
-const heroVideo = document.querySelector('.marketing-hero-video');
-
-heroVideo?.play().catch(() => {
-    heroVideo.controls = false;
-});
 
 const searchForm = document.querySelector('[data-home-search]');
-const searchInput = searchForm?.querySelector('[data-home-search-input], #home-search');
+const searchInput = searchForm?.querySelector('#home-search');
 const searchResults = searchForm?.querySelector('#home-search-results');
 const searchUrl = searchForm?.dataset.searchUrl;
 let searchRequest;
+let searchTimer;
 
 const escapeHtml = (value) => String(value)
     .replaceAll('&', '&amp;')
@@ -71,12 +36,12 @@ const renderSearchResults = (posts) => {
     if (!searchResults) return;
 
     searchResults.innerHTML = posts.length
-        ? posts.map((post) => `<a class="marketing-search-result" href="${escapeHtml(post.url)}"><strong>${escapeHtml(post.title)}</strong><small>${escapeHtml(post.author)} · ${escapeHtml(post.excerpt || '')}</small></a>`).join('')
-        : '<p class="marketing-search-result">Sonuç bulunamadı.</p>';
+        ? posts.map((post) => `<a class="fb-search-result" href="${escapeHtml(post.url)}"><strong>${escapeHtml(post.title)}</strong><small>${escapeHtml(post.author)} · ${escapeHtml(post.excerpt || '')}</small></a>`).join('')
+        : '<p class="fb-search-none">Sonuç bulunamadı.</p>';
     searchResults.hidden = false;
 };
 
-searchInput?.addEventListener('input', async () => {
+const runSearch = async () => {
     const query = searchInput.value.trim();
 
     if (query.length < 2 || !searchUrl) {
@@ -92,43 +57,22 @@ searchInput?.addEventListener('input', async () => {
             headers: { Accept: 'application/json' },
             signal: searchRequest.signal,
         });
+        if (!response.ok) return;
         const payload = await response.json();
         renderSearchResults(payload.data || []);
     } catch (error) {
         if (error.name !== 'AbortError' && searchResults) searchResults.hidden = true;
     }
+};
+
+// Her tuşta değil, yazma 250 ms durduğunda ara.
+searchInput?.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(runSearch, 250);
 });
 
 document.addEventListener('pointerdown', (event) => {
     if (searchForm && !searchForm.contains(event.target) && searchResults) {
         searchResults.hidden = true;
     }
-});
-
-document.querySelectorAll('[data-drag-shell]').forEach((shell) => {
-    const track = shell.querySelector('[data-drag-track]');
-    let dragging = false;
-    let startX = 0;
-    let startScroll = 0;
-
-    shell.addEventListener('pointerdown', (event) => {
-        dragging = true;
-        startX = event.clientX;
-        startScroll = shell.scrollLeft;
-        track.classList.add('is-dragging');
-        shell.setPointerCapture(event.pointerId);
-    });
-
-    shell.addEventListener('pointermove', (event) => {
-        if (!dragging) return;
-        shell.scrollLeft = startScroll - (event.clientX - startX);
-    });
-
-    const stopDragging = () => {
-        dragging = false;
-        track.classList.remove('is-dragging');
-    };
-
-    shell.addEventListener('pointerup', stopDragging);
-    shell.addEventListener('pointercancel', stopDragging);
 });

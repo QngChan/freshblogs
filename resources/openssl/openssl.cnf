@@ -1,0 +1,5 @@
+# PHP openssl eklentisi Windows uzerinde EC (VAPID / Web Push) anahtari uretebilmek icin bir yapilandirma dosyasi ister.
+[req]
+distinguished_name = req_distinguished_name
+
+[req_distinguished_name]

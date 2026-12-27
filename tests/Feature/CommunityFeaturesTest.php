@@ -50,7 +50,7 @@ it('creates and records a vote in a post poll', function () {
         'title' => 'Anketli yazı',
         'excerpt' => 'Okuyucu anketi.',
         'body' => str_repeat('Bu yazı anket özelliğini doğrulamak için yazılmıştır. ', 3),
-        'category_id' => $category->id,
+        'category_ids' => [$category->id],
         'status' => 'published',
         'poll_question' => 'Hangisini seçersin?',
         'poll_options' => ['Birinci seçenek', 'İkinci seçenek'],

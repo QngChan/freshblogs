@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\Post;
 use App\Models\User;
+use Illuminate\Support\Facades\Storage;
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();
@@ -123,4 +125,24 @@ test('correct password must be provided to delete account', function () {
         ->assertRedirect(route('profile.edit'));
 
     expect($user->fresh())->not->toBeNull();
+});
+
+test('the only administrator cannot delete their account', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+
+    $this->actingAs($admin)
+        ->delete(route('profile.destroy'), ['password' => 'password'])
+        ->assertSessionHasErrors('password');
+
+    expect($admin->fresh())->not->toBeNull();
+});
+
+test('deleting an account removes its post files', function () {
+    Storage::fake('public')->put('posts/kapak.webp', 'x');
+    $user = User::factory()->create();
+    Post::factory()->for($user, 'author')->create(['cover_image' => 'posts/kapak.webp']);
+
+    $user->delete();
+
+    Storage::disk('public')->assertMissing('posts/kapak.webp');
 });

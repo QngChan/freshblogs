@@ -80,7 +80,7 @@ store.post = (args: { post: number | { id: number } } | [post: number | { id: nu
     store.form = storeForm
 /**
 * @see \App\Http\Controllers\CommentController::update
- * @see app/Http/Controllers/CommentController.php:59
+ * @see app/Http/Controllers/CommentController.php:65
  * @route '/comments/{comment}'
  */
 export const update = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -95,7 +95,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\CommentController::update
- * @see app/Http/Controllers/CommentController.php:59
+ * @see app/Http/Controllers/CommentController.php:65
  * @route '/comments/{comment}'
  */
 update.url = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -128,7 +128,7 @@ update.url = (args: { comment: number | { id: number } } | [comment: number | { 
 
 /**
 * @see \App\Http\Controllers\CommentController::update
- * @see app/Http/Controllers/CommentController.php:59
+ * @see app/Http/Controllers/CommentController.php:65
  * @route '/comments/{comment}'
  */
 update.put = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -138,7 +138,7 @@ update.put = (args: { comment: number | { id: number } } | [comment: number | { 
 
     /**
 * @see \App\Http\Controllers\CommentController::update
- * @see app/Http/Controllers/CommentController.php:59
+ * @see app/Http/Controllers/CommentController.php:65
  * @route '/comments/{comment}'
  */
     const updateForm = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -153,7 +153,7 @@ update.put = (args: { comment: number | { id: number } } | [comment: number | { 
 
             /**
 * @see \App\Http\Controllers\CommentController::update
- * @see app/Http/Controllers/CommentController.php:59
+ * @see app/Http/Controllers/CommentController.php:65
  * @route '/comments/{comment}'
  */
         updateForm.put = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -169,7 +169,7 @@ update.put = (args: { comment: number | { id: number } } | [comment: number | { 
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\CommentController::destroy
- * @see app/Http/Controllers/CommentController.php:105
+ * @see app/Http/Controllers/CommentController.php:116
  * @route '/comments/{comment}'
  */
 export const destroy = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -184,7 +184,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\CommentController::destroy
- * @see app/Http/Controllers/CommentController.php:105
+ * @see app/Http/Controllers/CommentController.php:116
  * @route '/comments/{comment}'
  */
 destroy.url = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -217,7 +217,7 @@ destroy.url = (args: { comment: number | { id: number } } | [comment: number | {
 
 /**
 * @see \App\Http\Controllers\CommentController::destroy
- * @see app/Http/Controllers/CommentController.php:105
+ * @see app/Http/Controllers/CommentController.php:116
  * @route '/comments/{comment}'
  */
 destroy.delete = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -227,7 +227,7 @@ destroy.delete = (args: { comment: number | { id: number } } | [comment: number 
 
     /**
 * @see \App\Http\Controllers\CommentController::destroy
- * @see app/Http/Controllers/CommentController.php:105
+ * @see app/Http/Controllers/CommentController.php:116
  * @route '/comments/{comment}'
  */
     const destroyForm = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -242,7 +242,7 @@ destroy.delete = (args: { comment: number | { id: number } } | [comment: number 
 
             /**
 * @see \App\Http\Controllers\CommentController::destroy
- * @see app/Http/Controllers/CommentController.php:105
+ * @see app/Http/Controllers/CommentController.php:116
  * @route '/comments/{comment}'
  */
         destroyForm.delete = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -258,7 +258,7 @@ destroy.delete = (args: { comment: number | { id: number } } | [comment: number 
     destroy.form = destroyForm
 /**
 * @see \App\Http\Controllers\CommentController::reaction
- * @see app/Http/Controllers/CommentController.php:113
+ * @see app/Http/Controllers/CommentController.php:124
  * @route '/comments/{comment}/reaction'
  */
 export const reaction = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -273,7 +273,7 @@ reaction.definition = {
 
 /**
 * @see \App\Http\Controllers\CommentController::reaction
- * @see app/Http/Controllers/CommentController.php:113
+ * @see app/Http/Controllers/CommentController.php:124
  * @route '/comments/{comment}/reaction'
  */
 reaction.url = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -306,7 +306,7 @@ reaction.url = (args: { comment: number | { id: number } } | [comment: number | 
 
 /**
 * @see \App\Http\Controllers\CommentController::reaction
- * @see app/Http/Controllers/CommentController.php:113
+ * @see app/Http/Controllers/CommentController.php:124
  * @route '/comments/{comment}/reaction'
  */
 reaction.post = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -316,7 +316,7 @@ reaction.post = (args: { comment: number | { id: number } } | [comment: number |
 
     /**
 * @see \App\Http\Controllers\CommentController::reaction
- * @see app/Http/Controllers/CommentController.php:113
+ * @see app/Http/Controllers/CommentController.php:124
  * @route '/comments/{comment}/reaction'
  */
     const reactionForm = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -326,7 +326,7 @@ reaction.post = (args: { comment: number | { id: number } } | [comment: number |
 
             /**
 * @see \App\Http\Controllers\CommentController::reaction
- * @see app/Http/Controllers/CommentController.php:113
+ * @see app/Http/Controllers/CommentController.php:124
  * @route '/comments/{comment}/reaction'
  */
         reactionForm.post = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -337,7 +337,7 @@ reaction.post = (args: { comment: number | { id: number } } | [comment: number |
     reaction.form = reactionForm
 /**
 * @see \App\Http\Controllers\CommentController::report
- * @see app/Http/Controllers/CommentController.php:130
+ * @see app/Http/Controllers/CommentController.php:142
  * @route '/comments/{comment}/report'
  */
 export const report = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -352,7 +352,7 @@ report.definition = {
 
 /**
 * @see \App\Http\Controllers\CommentController::report
- * @see app/Http/Controllers/CommentController.php:130
+ * @see app/Http/Controllers/CommentController.php:142
  * @route '/comments/{comment}/report'
  */
 report.url = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -385,7 +385,7 @@ report.url = (args: { comment: number | { id: number } } | [comment: number | { 
 
 /**
 * @see \App\Http\Controllers\CommentController::report
- * @see app/Http/Controllers/CommentController.php:130
+ * @see app/Http/Controllers/CommentController.php:142
  * @route '/comments/{comment}/report'
  */
 report.post = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -395,7 +395,7 @@ report.post = (args: { comment: number | { id: number } } | [comment: number | {
 
     /**
 * @see \App\Http\Controllers\CommentController::report
- * @see app/Http/Controllers/CommentController.php:130
+ * @see app/Http/Controllers/CommentController.php:142
  * @route '/comments/{comment}/report'
  */
     const reportForm = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -405,7 +405,7 @@ report.post = (args: { comment: number | { id: number } } | [comment: number | {
 
             /**
 * @see \App\Http\Controllers\CommentController::report
- * @see app/Http/Controllers/CommentController.php:130
+ * @see app/Http/Controllers/CommentController.php:142
  * @route '/comments/{comment}/report'
  */
         reportForm.post = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -416,7 +416,7 @@ report.post = (args: { comment: number | { id: number } } | [comment: number | {
     report.form = reportForm
 /**
 * @see \App\Http\Controllers\CommentController::best
- * @see app/Http/Controllers/CommentController.php:151
+ * @see app/Http/Controllers/CommentController.php:165
  * @route '/comments/{comment}/best'
  */
 export const best = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -431,7 +431,7 @@ best.definition = {
 
 /**
 * @see \App\Http\Controllers\CommentController::best
- * @see app/Http/Controllers/CommentController.php:151
+ * @see app/Http/Controllers/CommentController.php:165
  * @route '/comments/{comment}/best'
  */
 best.url = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -464,7 +464,7 @@ best.url = (args: { comment: number | { id: number } } | [comment: number | { id
 
 /**
 * @see \App\Http\Controllers\CommentController::best
- * @see app/Http/Controllers/CommentController.php:151
+ * @see app/Http/Controllers/CommentController.php:165
  * @route '/comments/{comment}/best'
  */
 best.post = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -474,7 +474,7 @@ best.post = (args: { comment: number | { id: number } } | [comment: number | { i
 
     /**
 * @see \App\Http\Controllers\CommentController::best
- * @see app/Http/Controllers/CommentController.php:151
+ * @see app/Http/Controllers/CommentController.php:165
  * @route '/comments/{comment}/best'
  */
     const bestForm = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -484,7 +484,7 @@ best.post = (args: { comment: number | { id: number } } | [comment: number | { i
 
             /**
 * @see \App\Http\Controllers\CommentController::best
- * @see app/Http/Controllers/CommentController.php:151
+ * @see app/Http/Controllers/CommentController.php:165
  * @route '/comments/{comment}/best'
  */
         bestForm.post = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

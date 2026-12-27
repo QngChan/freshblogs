@@ -11,7 +11,7 @@ if (forms.length) {
         <div class="giphy-picker-dialog" role="document">
             <div class="giphy-picker-header">
                 <div><p class="giphy-picker-eyebrow">GIF KÜTÜPHANESİ</p><h2>Bir tepki seç</h2></div>
-                <button type="button" class="giphy-picker-close" data-giphy-close aria-label="Giphy penceresini kapat">×</button>
+                <button type="button" class="giphy-picker-close" data-giphy-close aria-label="Giphy penceresini kapat"><svg class="fb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
             </div>
             <form class="giphy-picker-search" data-giphy-search-form>
                 <input type="search" placeholder="GIF ara..." aria-label="Giphy GIF ara" data-giphy-search>
@@ -19,7 +19,7 @@ if (forms.length) {
             </form>
             <div class="giphy-picker-status" data-giphy-status>Trend GIF'ler yükleniyor...</div>
             <div class="giphy-picker-grid" data-giphy-grid></div>
-            <p class="giphy-picker-attribution">Powered by GIPHY</p>
+            <p class="giphy-picker-attribution">GIPHY altyapısıyla</p>
         </div>
     `;
     document.body.appendChild(modal);
@@ -73,7 +73,7 @@ if (forms.length) {
         const imageUrl = gif.images?.fixed_width?.url || gif.images?.original?.url;
 
         idInput.value = gif.id;
-        preview.innerHTML = `<img src="${imageUrl}" alt="Seçilen GIF" class="max-h-28 rounded-xl"><span class="text-xs font-medium">GIF seçildi</span><button type="button" data-giphy-clear class="ml-auto rounded-full px-2 text-lg leading-none" aria-label="Seçilen GIF'i kaldır">×</button>`;
+        preview.innerHTML = `<img src="${imageUrl}" alt="Seçilen GIF" class="max-h-28 rounded-xl"><span class="text-xs font-medium">GIF seçildi</span><button type="button" data-giphy-clear class="ml-auto rounded-full px-2 text-lg leading-none" aria-label="Seçilen GIF'i kaldır"><svg class="fb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>`;
         preview.classList.remove('hidden');
         preview.classList.add('flex');
         error.classList.add('hidden');
@@ -91,7 +91,7 @@ if (forms.length) {
             const apiKey = form.querySelector('[data-giphy-open]')?.dataset.giphyApiKey;
 
             if (!apiKey) {
-                form.querySelector('[data-giphy-error]').textContent = 'Giphy API anahtarı yapılandırılmamış.';
+                form.querySelector('[data-giphy-error]').textContent = 'GIF arama şu anda kapalı: Giphy API anahtarı tanımlı değil. Yorumunu metin olarak gönderebilirsin.';
                 form.querySelector('[data-giphy-error]').classList.remove('hidden');
                 return;
             }

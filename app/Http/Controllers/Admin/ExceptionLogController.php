@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ExceptionLog;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -12,26 +13,27 @@ class ExceptionLogController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = ExceptionLog::query()->latest();
-
-        if ($request->string('level')->toString() === 'error') {
-            $query->where('level', 'error');
-        }
-
-        if (in_array($request->string('status')->toString(), ['open', 'resolved'], true)) {
-            $query->where('status', $request->string('status')->toString());
-        }
+        $status = $request->string('status')->toString();
+        $search = $request->string('q')->trim()->toString();
+        $query = ExceptionLog::query()
+            ->when(in_array($status, ['open', 'resolved'], true), fn (Builder $query) => $query->where('status', $status))
+            ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $query) => $query
+                ->whereLike('message', "%{$search}%")
+                ->orWhereLike('exception', "%{$search}%")
+                ->orWhereLike('url', "%{$search}%")))
+            ->latest('id');
 
         return view('admin.logs.index', [
             'logs' => $query->paginate(20)->withQueryString(),
             'totalCount' => ExceptionLog::query()->count(),
+            'openCount' => ExceptionLog::query()->where('status', 'open')->count(),
             'todayCount' => ExceptionLog::query()->whereDate('created_at', today())->count(),
         ]);
     }
 
     public function show(ExceptionLog $log): View
     {
-        return view('admin.logs.show', compact('log'));
+        return view('admin.logs.show', ['log' => $log->load('resolver')]);
     }
 
     public function resolve(Request $request, ExceptionLog $log): RedirectResponse
@@ -53,5 +55,12 @@ class ExceptionLogController extends Controller
         $log->delete();
 
         return redirect()->route('admin.logs.index')->with('success', 'Hata kaydı silindi.');
+    }
+
+    public function destroyResolved(): RedirectResponse
+    {
+        $count = ExceptionLog::query()->where('status', 'resolved')->delete();
+
+        return redirect()->route('admin.logs.index')->with('success', "{$count} çözülmüş hata kaydı silindi.");
     }
 }

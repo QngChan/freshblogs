@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::resolve
- * @see app/Http/Controllers/Admin/CommentManagementController.php:89
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:96
  * @route '/admin/comment-reports/{report}/resolve'
  */
 export const resolve = (args: { report: number | { id: number } } | [report: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ resolve.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::resolve
- * @see app/Http/Controllers/Admin/CommentManagementController.php:89
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:96
  * @route '/admin/comment-reports/{report}/resolve'
  */
 resolve.url = (args: { report: number | { id: number } } | [report: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -49,7 +49,7 @@ resolve.url = (args: { report: number | { id: number } } | [report: number | { i
 
 /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::resolve
- * @see app/Http/Controllers/Admin/CommentManagementController.php:89
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:96
  * @route '/admin/comment-reports/{report}/resolve'
  */
 resolve.post = (args: { report: number | { id: number } } | [report: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -59,7 +59,7 @@ resolve.post = (args: { report: number | { id: number } } | [report: number | { 
 
     /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::resolve
- * @see app/Http/Controllers/Admin/CommentManagementController.php:89
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:96
  * @route '/admin/comment-reports/{report}/resolve'
  */
     const resolveForm = (args: { report: number | { id: number } } | [report: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -69,7 +69,7 @@ resolve.post = (args: { report: number | { id: number } } | [report: number | { 
 
             /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::resolve
- * @see app/Http/Controllers/Admin/CommentManagementController.php:89
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:96
  * @route '/admin/comment-reports/{report}/resolve'
  */
         resolveForm.post = (args: { report: number | { id: number } } | [report: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

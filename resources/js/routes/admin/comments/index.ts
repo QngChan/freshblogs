@@ -79,7 +79,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::blocked
- * @see app/Http/Controllers/Admin/CommentManagementController.php:37
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:43
  * @route '/admin/comments/blocked'
  */
 export const blocked = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -94,7 +94,7 @@ blocked.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::blocked
- * @see app/Http/Controllers/Admin/CommentManagementController.php:37
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:43
  * @route '/admin/comments/blocked'
  */
 blocked.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ blocked.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::blocked
- * @see app/Http/Controllers/Admin/CommentManagementController.php:37
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:43
  * @route '/admin/comments/blocked'
  */
 blocked.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -112,7 +112,7 @@ blocked.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::blocked
- * @see app/Http/Controllers/Admin/CommentManagementController.php:37
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:43
  * @route '/admin/comments/blocked'
  */
 blocked.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -122,7 +122,7 @@ blocked.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::blocked
- * @see app/Http/Controllers/Admin/CommentManagementController.php:37
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:43
  * @route '/admin/comments/blocked'
  */
     const blockedForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -132,7 +132,7 @@ blocked.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::blocked
- * @see app/Http/Controllers/Admin/CommentManagementController.php:37
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:43
  * @route '/admin/comments/blocked'
  */
         blockedForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -141,7 +141,7 @@ blocked.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::blocked
- * @see app/Http/Controllers/Admin/CommentManagementController.php:37
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:43
  * @route '/admin/comments/blocked'
  */
         blockedForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -157,7 +157,7 @@ blocked.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     blocked.form = blockedForm
 /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::visibility
- * @see app/Http/Controllers/Admin/CommentManagementController.php:82
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:89
  * @route '/admin/comments/{comment}/visibility'
  */
 export const visibility = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -172,7 +172,7 @@ visibility.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::visibility
- * @see app/Http/Controllers/Admin/CommentManagementController.php:82
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:89
  * @route '/admin/comments/{comment}/visibility'
  */
 visibility.url = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -205,7 +205,7 @@ visibility.url = (args: { comment: number | { id: number } } | [comment: number 
 
 /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::visibility
- * @see app/Http/Controllers/Admin/CommentManagementController.php:82
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:89
  * @route '/admin/comments/{comment}/visibility'
  */
 visibility.post = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -215,7 +215,7 @@ visibility.post = (args: { comment: number | { id: number } } | [comment: number
 
     /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::visibility
- * @see app/Http/Controllers/Admin/CommentManagementController.php:82
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:89
  * @route '/admin/comments/{comment}/visibility'
  */
     const visibilityForm = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -225,7 +225,7 @@ visibility.post = (args: { comment: number | { id: number } } | [comment: number
 
             /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::visibility
- * @see app/Http/Controllers/Admin/CommentManagementController.php:82
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:89
  * @route '/admin/comments/{comment}/visibility'
  */
         visibilityForm.post = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -236,7 +236,7 @@ visibility.post = (args: { comment: number | { id: number } } | [comment: number
     visibility.form = visibilityForm
 /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::update
- * @see app/Http/Controllers/Admin/CommentManagementController.php:58
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:64
  * @route '/admin/comments/{comment}'
  */
 export const update = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -251,7 +251,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::update
- * @see app/Http/Controllers/Admin/CommentManagementController.php:58
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:64
  * @route '/admin/comments/{comment}'
  */
 update.url = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -284,7 +284,7 @@ update.url = (args: { comment: number | { id: number } } | [comment: number | { 
 
 /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::update
- * @see app/Http/Controllers/Admin/CommentManagementController.php:58
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:64
  * @route '/admin/comments/{comment}'
  */
 update.put = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -294,7 +294,7 @@ update.put = (args: { comment: number | { id: number } } | [comment: number | { 
 
     /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::update
- * @see app/Http/Controllers/Admin/CommentManagementController.php:58
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:64
  * @route '/admin/comments/{comment}'
  */
     const updateForm = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -309,7 +309,7 @@ update.put = (args: { comment: number | { id: number } } | [comment: number | { 
 
             /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::update
- * @see app/Http/Controllers/Admin/CommentManagementController.php:58
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:64
  * @route '/admin/comments/{comment}'
  */
         updateForm.put = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -325,7 +325,7 @@ update.put = (args: { comment: number | { id: number } } | [comment: number | { 
     update.form = updateForm
 /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::destroy
- * @see app/Http/Controllers/Admin/CommentManagementController.php:96
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:103
  * @route '/admin/comments/{comment}'
  */
 export const destroy = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -340,7 +340,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::destroy
- * @see app/Http/Controllers/Admin/CommentManagementController.php:96
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:103
  * @route '/admin/comments/{comment}'
  */
 destroy.url = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -373,7 +373,7 @@ destroy.url = (args: { comment: number | { id: number } } | [comment: number | {
 
 /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::destroy
- * @see app/Http/Controllers/Admin/CommentManagementController.php:96
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:103
  * @route '/admin/comments/{comment}'
  */
 destroy.delete = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -383,7 +383,7 @@ destroy.delete = (args: { comment: number | { id: number } } | [comment: number 
 
     /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::destroy
- * @see app/Http/Controllers/Admin/CommentManagementController.php:96
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:103
  * @route '/admin/comments/{comment}'
  */
     const destroyForm = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -398,7 +398,7 @@ destroy.delete = (args: { comment: number | { id: number } } | [comment: number 
 
             /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::destroy
- * @see app/Http/Controllers/Admin/CommentManagementController.php:96
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:103
  * @route '/admin/comments/{comment}'
  */
         destroyForm.delete = (args: { comment: number | { id: number } } | [comment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

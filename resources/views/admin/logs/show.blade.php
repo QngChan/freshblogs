@@ -3,5 +3,27 @@
 @section('title', 'Hata detayı · Fresh Blogs')
 
 @section('content')
-    <div class="fb-admin-content"><a href="{{ route('admin.logs.index') }}" class="fb-reading-back">← Hata kayıtlarına dön</a><section class="fb-settings-panel mt-5"><div class="flex flex-wrap items-start justify-between gap-4"><div><span class="fb-mono-label">{{ $log->exception }}</span><h1 class="mt-2 text-3xl font-normal tracking-[-.06em]">{{ $log->message }}</h1></div><span class="fb-tag">{{ $log->status }}</span></div><dl class="mt-8 grid gap-5 text-sm sm:grid-cols-2"><div><dt class="fb-table-label">URL</dt><dd class="mt-1 break-all">{{ $log->url }}</dd></div><div><dt class="fb-table-label">Kullanıcı</dt><dd class="mt-1">{{ $log->user_name ?: 'Ziyaretçi' }}</dd></div><div><dt class="fb-table-label">Dosya</dt><dd class="mt-1 break-all">{{ $log->file }}:{{ $log->line }}</dd></div><div><dt class="fb-table-label">Tarih</dt><dd class="mt-1">{{ $log->created_at?->format('d.m.Y H:i:s') }}</dd></div></dl><pre class="fb-reading-code mt-8 max-h-[32rem] overflow-auto">{{ $log->trace }}</pre><div class="mt-6 flex flex-wrap gap-3">@if ($log->status === 'open')<form method="POST" action="{{ route('admin.logs.resolve', $log) }}">@csrf<button type="submit" class="fb-button fb-button-primary">Çözüldü işaretle</button></form>@else<form method="POST" action="{{ route('admin.logs.reopen', $log) }}">@csrf<button type="submit" class="fb-button">Yeniden aç</button></form>@endif<form method="POST" action="{{ route('admin.logs.destroy', $log) }}">@csrf @method('DELETE')<button type="submit" class="fb-button border-red-600 bg-red-600 text-white">Sil</button></form></div></section></div>
+    <div class="fb-admin-content">
+        <a href="{{ route('admin.logs.index') }}" class="fb-reading-back"><x-icon name="arrow-left" /> Hata kayıtlarına dön</a>
+        <header class="fb-page-header fb-ops-detail-header"><div><h1>{{ $log->message }}</h1><p class="fb-page-count">{{ $log->exception }}</p></div><span class="fb-tag">{{ $log->status === 'open' ? 'Açık' : 'Çözüldü' }}</span></header>
+        <dl class="fb-ops-facts">
+            @foreach ([
+                'Adres' => trim($log->method.' '.$log->url),
+                'Dosya' => $log->file.':'.$log->line,
+                'Kullanıcı' => $log->user_name ? "{$log->user_name} ({$log->user_email})" : 'Ziyaretçi',
+                'Tarih' => $log->created_at?->format('d.m.Y H:i:s'),
+                'IP / Tarayıcı' => trim($log->ip_address.' · '.$log->user_agent, ' ·') ?: '—',
+                'Çözen' => $log->resolved_at ? ($log->resolver?->name ?? 'Silinmiş hesap').' · '.$log->resolved_at->format('d.m.Y H:i') : 'Henüz çözülmedi',
+            ] as $label => $value)<div><dt>{{ $label }}</dt><dd>{{ $value }}</dd></div>@endforeach
+        </dl>
+        <pre class="fb-ops-trace" tabindex="0">{{ $log->trace }}</pre>
+        <div class="fb-ops-actions">
+            @if ($log->status === 'open')
+                <form method="POST" action="{{ route('admin.logs.resolve', $log) }}">@csrf<button type="submit" class="fb-button fb-button-primary">Çözüldü işaretle</button></form>
+            @else
+                <form method="POST" action="{{ route('admin.logs.reopen', $log) }}">@csrf<button type="submit" class="fb-button">Yeniden aç</button></form>
+            @endif
+            <form method="POST" action="{{ route('admin.logs.destroy', $log) }}" data-confirm="Hata kaydı silinsin mi?">@csrf @method('DELETE')<button type="submit" class="fb-button fb-button-danger">Sil</button></form>
+        </div>
+    </div>
 @endsection

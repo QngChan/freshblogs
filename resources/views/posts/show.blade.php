@@ -1,95 +1,117 @@
 @extends('layouts.fresh')
 
 @php
-    $contentLines = preg_split('/\r\n|\r|\n/', $post->body);
-    $toc = collect($contentLines)
-        ->filter(fn (string $line): bool => str_starts_with(trim($line), '## '))
-        ->map(fn (string $line): array => ['title' => trim(substr(trim($line), 3)), 'id' => 'toc-'.str(trim(substr(trim($line), 3)))->slug()]);
+    $postUrl = route('posts.show', $post);
+    $isPublished = $post->isPublished();
+    $jsonLd = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BlogPosting',
+        'headline' => $post->title,
+        'description' => $post->seoDescription(),
+        'image' => url($post->coverUrl()),
+        'datePublished' => $post->published_at?->toAtomString(),
+        'dateModified' => $post->updated_at?->toAtomString(),
+        'author' => ['@type' => 'Person', 'name' => $post->author->name, 'url' => route('authors.show', $post->author)],
+        'publisher' => ['@type' => 'Organization', 'name' => \App\Models\SiteSetting::value('site_name') ?: 'Fresh Blogs', 'logo' => ['@type' => 'ImageObject', 'url' => asset('images/icons/icon-512.png')]],
+        'mainEntityOfPage' => $postUrl,
+        'inLanguage' => 'tr-TR',
+        'keywords' => $post->tags->pluck('name')->merge($post->categories->pluck('name'))->implode(', '),
+        'commentCount' => $commentCount,
+    ];
 @endphp
 
-@section('title', $post->title.' — Fresh Blogs')
+@section('title', ($post->meta_title ?: $post->title).' — Fresh Blogs')
+@section('description', $post->seoDescription())
+@section('canonical', $postUrl)
+@section('og_type', 'article')
+@if ($post->cover_image)
+    @section('og_image', url($post->coverUrl()))
+@endif
+@if ($isPreview)
+    @section('robots', 'noindex,nofollow')
+@endif
+@push('head')
+    <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+@endpush
 
 @section('content')
-    <main class="fb-reading-page" data-reading-page>
+    <main class="fb-reading-page" data-reading-page data-saved-progress="{{ $savedProgress }}" @if (auth()->check() && ! $isPreview) data-history-url="{{ route('reading-history.store', $post) }}" @endif>
         <article class="fb-reading-article">
-            <a href="{{ route('feed') }}" class="fb-reading-back">← Akışa dön</a>
+            @if ($isPreview)
+                <div class="fb-preview-banner" role="status">
+                    <p><strong>Önizleme</strong> {{ $post->isScheduled() ? $post->published_at->translatedFormat('d F Y H:i').' tarihinde yayınlanacak.' : ($isPublished ? 'Bu yazı yayında; görüntülenme sayılmıyor.' : 'Bu yazı yayında değil, yalnızca sen ve editörler görebilir.') }}</p>
+                    @can('update', $post)<a href="{{ route('posts.edit', $post) }}" class="fb-button">Düzenlemeye dön</a>@endcan
+                </div>
+            @endif
+            <a href="{{ route('feed') }}" class="fb-reading-back"><x-icon name="arrow-left" /> Yazılara dön</a>
             <header class="fb-reading-header">
                 <div class="fb-tag-list mt-0">@foreach ($post->categories as $category)<a href="{{ route('feed', ['category' => $category->slug]) }}" class="fb-tag">{{ $category->name }}</a>@endforeach</div>
-                <h1>{{ $post->title }}</h1>
+                <h1 class="{{ mb_strlen($post->title) > 45 ? 'is-long' : '' }}">{{ $post->title }}</h1>
                 @if ($post->excerpt)<p class="fb-reading-excerpt">{{ $post->excerpt }}</p>@endif
-                <div class="fb-reading-meta"><a href="{{ route('authors.show', $post->author) }}" class="fb-inline-link">{{ $post->author->name }}</a><span>{{ $post->published_at?->format('d.m.Y') }}</span><span>{{ $post->read_time_minutes }} dk okuma</span><span>{{ number_format($post->views) }} görüntülenme</span></div>
-                <div class="fb-reading-actions">
-                    @auth
-                        @if (! auth()->user()->is($post->author))<form method="POST" action="{{ route('authors.follow', $post->author) }}">@csrf<button class="fb-button" type="submit">Yazarı takip et ↗</button></form>@endif
-                    @endauth
-                    <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ urlencode(route('posts.show', $post)) }}" target="_blank" rel="noopener" class="fb-button">LinkedIn ↗</a><a href="https://twitter.com/intent/tweet?url={{ urlencode(route('posts.show', $post)) }}&text={{ urlencode($post->title) }}" target="_blank" rel="noopener" class="fb-button">X ↗</a>
+                <div class="fb-reading-meta"><a href="{{ route('authors.show', $post->author) }}" class="fb-inline-link">{{ $post->author->name }}</a>@if ($post->published_at)<time datetime="{{ $post->published_at->toAtomString() }}">{{ $post->published_at->translatedFormat('d F Y') }}</time>@endif<span>{{ $post->read_time_minutes }} dk okuma</span><span>{{ number_format($post->views, 0, ',', '.') }} görüntülenme</span><a href="#yorumlar">{{ $commentCount }} yorum</a></div>
+                <div class="fb-reading-actions" id="etkilesim">
+                    @if ($isPublished)
+                        <form method="POST" action="{{ route('posts.reaction', $post) }}">@csrf<input type="hidden" name="reaction" value="up"><button class="fb-button {{ $currentReaction === 'up' ? 'is-selected' : '' }}" type="submit" aria-pressed="{{ $currentReaction === 'up' ? 'true' : 'false' }}"><x-icon name="thumbs-up" /> Faydalı <span>{{ $post->up_count }}</span></button></form>
+                        <form method="POST" action="{{ route('posts.reaction', $post) }}">@csrf<input type="hidden" name="reaction" value="down"><button class="fb-button {{ $currentReaction === 'down' ? 'is-selected' : '' }}" type="submit" aria-pressed="{{ $currentReaction === 'down' ? 'true' : 'false' }}"><x-icon name="thumbs-down" /> Katılmıyorum <span>{{ $post->down_count }}</span></button></form>
+                        <form method="POST" action="{{ route('bookmarks.toggle', $post) }}">@csrf<button class="fb-button {{ $isBookmarked ? 'is-selected' : '' }}" type="submit" aria-pressed="{{ $isBookmarked ? 'true' : 'false' }}"><x-icon name="bookmark" /> {{ $isBookmarked ? 'Kaydedildi' : 'Kaydet' }}</button></form>
+                    @endif
+                    @if (! auth()->user()?->is($post->author))
+                        <form method="POST" action="{{ route('authors.follow', $post->author) }}">@csrf<button class="fb-button {{ $isFollowing ? 'is-selected' : '' }}" type="submit" aria-pressed="{{ $isFollowing ? 'true' : 'false' }}">{{ $isFollowing ? 'Takip ediliyor' : 'Yazarı takip et' }}</button></form>
+                    @endif
+                    @can('update', $post)<a href="{{ route('posts.edit', $post) }}" class="fb-button">Düzenle</a>@endcan
                 </div>
-                <div class="fb-reading-actions">
-                    @auth
-                        <form method="POST" action="{{ route('posts.reaction', $post) }}">@csrf<input type="hidden" name="reaction" value="up"><button class="fb-button {{ $currentReaction === 'up' ? 'bg-[var(--fb-signal)] text-[var(--fb-signal-ink)]' : '' }}" type="submit">↑ Faydalı</button></form>
-                        <form method="POST" action="{{ route('posts.reaction', $post) }}">@csrf<input type="hidden" name="reaction" value="down"><button class="fb-button {{ $currentReaction === 'down' ? 'border-red-500 text-red-600' : '' }}" type="submit">↓ Katılmıyorum</button></form>
-                        <form method="POST" action="{{ route('bookmarks.toggle', $post) }}">@csrf<button class="fb-button" type="submit">{{ $isBookmarked ? '✓ Kayıtlarda' : '＋ Okuma listesine kaydet' }}</button></form>
-                    @else
-                        <a href="{{ route('login') }}" class="fb-button">Etkileşim için giriş yap ↗</a>
-                    @endauth
+                <div class="fb-reading-actions fb-reading-share">
+                    @if ($isPublished)
+                        <button type="button" class="fb-toolbar-link" data-copy-link="{{ $postUrl }}">Bağlantıyı kopyala</button>
+                        <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ urlencode($postUrl) }}" target="_blank" rel="noopener" lang="en" class="fb-toolbar-link">LinkedIn</a>
+                        <a href="https://twitter.com/intent/tweet?url={{ urlencode($postUrl) }}&text={{ urlencode($post->title) }}" target="_blank" rel="noopener" class="fb-toolbar-link">X</a>
+                    @endif
+                    <button type="button" class="fb-toolbar-link" data-print>Yazdır / PDF</button>
                 </div>
             </header>
 
-            @if ($post->cover_image)<figure class="fb-reading-cover"><img src="{{ \Illuminate\Support\Facades\Storage::url($post->cover_image) }}" alt="{{ $post->title }} kapak görseli"></figure>@endif
-            @if ($post->images->isNotEmpty())<div class="mt-4 grid gap-3 sm:grid-cols-2">@foreach ($post->images as $image)<figure class="border border-[var(--fb-line-strong)]"><img src="{{ \Illuminate\Support\Facades\Storage::url($image->path) }}" alt="{{ $image->alt ?: $post->title.' görseli' }}" class="h-full max-h-80 w-full object-cover"></figure>@endforeach</div>@endif
-            @if ($toc->isNotEmpty())<nav aria-label="İçindekiler" class="fb-reading-toc"><span class="fb-mono-label">İçindekiler</span><ol>@foreach ($toc as $item)<li><a href="#{{ $item['id'] }}">{{ $loop->iteration }}. {{ $item['title'] }}</a></li>@endforeach</ol></nav>@endif
-            @include('posts.poll', ['poll' => $post->poll])
+            @if ($savedProgress >= 5 && $savedProgress < 95)
+                <div class="fb-resume" data-resume><span>Bu yazının %{{ $savedProgress }} kadarını okumuştun.</span><button type="button" class="fb-button fb-button-primary" data-resume-button>Kaldığın yerden devam et</button></div>
+            @endif
+            @if ($post->cover_image)<figure class="fb-reading-cover"><img src="{{ $post->coverUrl() }}" alt="{{ $post->title }} kapak görseli"></figure>@endif
+            @if (count($body['toc']) > 0)
+                <nav aria-label="İçindekiler" class="fb-reading-toc"><span class="fb-label">İçindekiler</span><ol>@foreach ($body['toc'] as $item)<li class="{{ $item['level'] === 3 ? 'is-sub' : '' }}"><a href="#{{ $item['id'] }}">{{ $item['title'] }}</a></li>@endforeach</ol></nav>
+            @endif
 
-            <div class="mt-8 flex items-center gap-3"><div class="h-px flex-1 bg-[var(--fb-line-strong)]"><div data-reading-progress class="h-full w-0 bg-[var(--fb-signal-ink)] transition-[width]"></div></div><span data-reading-percent class="fb-mono-label">0%</span></div>
-            <div class="fb-reading-content" data-reading-content>
-                @php($inCode = false)
-                @foreach ($contentLines as $line)
-                    @if (trim($line) === '```')
-                        @php($inCode = ! $inCode)
-                        @if ($inCode)<pre data-code-block class="fb-reading-code"><code>@else</code></pre>@endif
-                    @elseif ($inCode){{ $line }}
-                    @elseif (str_starts_with(trim($line), '## '))
-                        @php($heading = trim(substr(trim($line), 3)))<h2 id="toc-{{ str($heading)->slug() }}">{{ $heading }}</h2>
-                    @elseif (trim($line) === '')<div class="h-3"></div>
-                    @else<p class="whitespace-pre-wrap">{{ $line }}</p>
-                    @endif
-                @endforeach
-                @if ($inCode)</code></pre>@endif
-            </div>
+            <div class="fb-reading-progress" aria-hidden="true"><div><div data-reading-progress></div></div><span data-reading-percent class="fb-label">%0</span></div>
+            <div class="fb-reading-content fb-prose" data-reading-content>{!! $body['html'] !!}</div>
 
-            <section class="fb-comments">
-                <div class="flex items-end justify-between gap-4"><div><span class="fb-mono-label">Akış / Yanıtlar</span><h2 class="mt-2 text-2xl font-normal tracking-[-.06em]">Yorumlar ({{ $post->comments->count() }})</h2></div></div>
-                @auth
-                    <form method="POST" action="{{ route('comments.store', $post) }}" class="fb-comment-form" data-giphy-form>@csrf<textarea name="body" minlength="2" maxlength="500" rows="4" placeholder="Bu yazı hakkında ne düşünüyorsun?"></textarea>@include('posts.partials.giphy-picker')@error('body')<p class="fb-form-error">{{ $message }}</p>@enderror @error('giphy_id')<p class="fb-form-error">{{ $message }}</p>@enderror<button class="fb-button fb-button-primary mt-3" type="submit">Yorum gönder ↗</button></form>
+            @if ($post->images->isNotEmpty())<div class="fb-reading-gallery">@foreach ($post->images as $image)<figure><img src="{{ \Illuminate\Support\Facades\Storage::url($image->path) }}" alt="{{ $image->alt ?: $post->title.' görseli '.$loop->iteration }}" loading="lazy"></figure>@endforeach</div>@endif
+            @if ($post->tags->isNotEmpty())<div class="fb-tag-list fb-reading-tags" aria-label="Etiketler">@foreach ($post->tags as $tag)<a href="{{ route('feed', ['tag' => $tag->slug]) }}" class="fb-tag" rel="tag">#{{ $tag->name }}</a>@endforeach</div>@endif
+            @include('posts.partials.poll', ['poll' => $post->poll, 'canVote' => auth()->check() && $isPublished])
+
+            <section class="fb-comments" id="yorumlar">
+                <h2>Yorumlar ({{ $commentCount }})</h2>
+                @error('body')<p class="fb-form-error" role="alert">{{ $message }}</p>@enderror
+                @error('giphy_id')<p class="fb-form-error" role="alert">{{ $message }}</p>@enderror
+                @if (! $isPublished)
+                    <p class="fb-status mt-4">Yorumlar yazı yayınlandığında açılır.</p>
+                @elseif (auth()->check())
+                    <form method="POST" action="{{ route('comments.store', $post) }}" class="fb-comment-form" data-giphy-form>
+                        @csrf
+                        <textarea name="body" minlength="2" maxlength="500" rows="4" aria-label="Yorumun" placeholder="Bu yazı hakkında ne düşünüyorsun?">{{ old('body') }}</textarea>
+                        <div class="fb-comment-submit">@include('posts.partials.giphy-picker')<button class="fb-button fb-button-primary" type="submit">Yorum gönder</button></div>
+                    </form>
                 @else
-                    <p class="fb-status mt-4"><a href="{{ route('login') }}" class="fb-inline-link">Giriş yap</a> ve düşünceni paylaş.</p>
-                @endauth
+                    <p class="fb-status mt-4"><a href="{{ route('login') }}" class="fb-inline-link">Giriş yap</a> veya <a href="{{ route('register') }}" class="fb-inline-link">kayıt ol</a> ve düşünceni paylaş.</p>
+                @endif
                 <div class="mt-5">
                     @forelse ($post->comments as $comment)
-                        <div id="comment-{{ $comment->id }}" class="fb-comment"><div class="fb-comment-head"><span>{{ $comment->user->name }} @if ($comment->is_best)<span class="bg-[var(--fb-signal)] px-2 py-1 font-mono text-[10px] uppercase text-[var(--fb-signal-ink)]">En iyi yanıt</span>@endif</span><time>{{ $comment->created_at?->diffForHumans() }}</time></div><p class="fb-comment-body">{{ $comment->body }}</p>@if ($comment->giphy_id)<img src="https://media.giphy.com/media/{{ $comment->giphy_id }}/giphy.gif" alt="Yorum GIF'i" loading="lazy">@endif
-                            @auth
-                                <div class="mt-3 flex flex-wrap gap-3"><form method="POST" action="{{ route('comments.reaction', $comment) }}">@csrf<input type="hidden" name="reaction" value="up"><button class="fb-inline-link text-xs" type="submit">↑ Faydalı</button></form><form method="POST" action="{{ route('comments.report', $comment) }}">@csrf<input type="hidden" name="reason" value="other"><button class="text-xs text-[var(--fb-muted)]" type="submit">Raporla</button></form>@if (auth()->id() === $post->user_id || auth()->user()->canManageContent())<form method="POST" action="{{ route('comments.best', $comment) }}">@csrf<button class="fb-inline-link text-xs" type="submit">En iyi yanıt yap</button></form>@endif</div>
-                                <form method="POST" action="{{ route('comments.store', $post) }}" class="fb-comment-reply" data-giphy-form>@csrf<input type="hidden" name="parent_id" value="{{ $comment->id }}"><textarea name="body" minlength="2" maxlength="500" rows="2" placeholder="Yanıt yaz..."></textarea>@include('posts.partials.giphy-picker')<button class="fb-button mt-2" type="submit">Yanıtla ↗</button></form>
-                            @endauth
-                            @foreach ($comment->replies as $reply)<div id="comment-{{ $reply->id }}" class="fb-comment-reply"><div class="fb-comment-head"><span>{{ $reply->user->name }}</span><time>{{ $reply->created_at?->diffForHumans() }}</time></div><p class="fb-comment-body">{{ $reply->body }}</p>@if ($reply->giphy_id)<img src="https://media.giphy.com/media/{{ $reply->giphy_id }}/giphy.gif" alt="Yanıt GIF'i" loading="lazy">@endif</div>@endforeach
-                        </div>
+                        @include('posts.partials.comment', ['comment' => $comment, 'isReply' => false])
                     @empty
                         <p class="fb-empty">Henüz yorum yok. İlk düşünceyi sen bırak.</p>
                     @endforelse
                 </div>
             </section>
         </article>
-        <div class="fb-reading-toolbar" data-reading-toolbar role="toolbar" aria-label="Okuma ayarları"><span class="fb-reading-toolbar-progress" data-reading-percent>0%</span><div class="fb-reading-toolbar-group"><button type="button" data-font-size="smaller" aria-label="Yazıyı küçült">A−</button><span data-reading-size-label>Aa</span><button type="button" data-font-size="larger" aria-label="Yazıyı büyüt">A+</button></div><div class="fb-reading-toolbar-group"><button type="button" data-reading-width="narrow">Dar</button><button type="button" data-reading-width="balanced">Dengeli</button><button type="button" data-reading-width="wide">Geniş</button></div><button type="button" data-reading-mode aria-pressed="false">Okuma modu</button></div>
+        <div class="fb-reading-toolbar" data-reading-toolbar role="toolbar" aria-label="Okuma ayarları"><span class="fb-reading-toolbar-progress" data-reading-percent>%0</span><div class="fb-reading-toolbar-group"><button type="button" data-font-size="smaller" aria-label="Yazıyı küçült">A−</button><span data-reading-size-label aria-live="polite">Standart</span><button type="button" data-font-size="larger" aria-label="Yazıyı büyüt">A+</button></div><div class="fb-reading-toolbar-group fb-reading-widths"><button type="button" data-reading-width="narrow">Dar</button><button type="button" data-reading-width="balanced">Dengeli</button><button type="button" data-reading-width="wide">Geniş</button></div><button type="button" data-reading-mode aria-pressed="false">Okuma modu</button></div>
     </main>
 @push('scripts')
-    @vite('resources/js/giphy-comment-picker.js')
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const page = document.querySelector('[data-reading-page]'); const content = document.querySelector('[data-reading-content]'); const bars = document.querySelectorAll('[data-reading-progress]'); const percents = document.querySelectorAll('[data-reading-percent]'); const modeButtons = document.querySelectorAll('[data-reading-mode]'); if (!page || !content) return;
-            const update = () => { const start = content.getBoundingClientRect().top + window.scrollY; const total = Math.max(content.offsetHeight - window.innerHeight, 1); const progress = Math.min(100, Math.max(0, ((window.scrollY - start) / total) * 100)); bars.forEach((bar) => { bar.style.width = `${progress}%`; }); percents.forEach((label) => { label.textContent = `${Math.round(progress)}%`; }); }; update(); window.addEventListener('scroll', update, {passive: true});
-            const sizes = ['1rem', '1.125rem', '1.25rem']; let index = Math.min(2, Math.max(0, Number(localStorage.getItem('freshblogs_font_size') || 1))); content.style.fontSize = sizes[index]; const updateSizeLabel = () => document.querySelectorAll('[data-reading-size-label]').forEach((label) => { label.textContent = ['Küçük', 'Standart', 'Büyük'][index]; });
-            const setMode = (active) => { page.dataset.readingModeActive = active ? 'true' : 'false'; modeButtons.forEach((button) => { button.setAttribute('aria-pressed', String(active)); button.textContent = active ? 'Okuma modundan çık' : 'Okuma modu'; }); }; document.querySelectorAll('[data-font-size]').forEach((button) => button.addEventListener('click', () => { index = button.dataset.fontSize === 'smaller' ? Math.max(0, index - 1) : Math.min(2, index + 1); content.style.fontSize = sizes[index]; localStorage.setItem('freshblogs_font_size', index); updateSizeLabel(); update(); })); document.querySelectorAll('[data-reading-width]').forEach((button) => button.addEventListener('click', () => { page.dataset.readingWidth = button.dataset.readingWidth; localStorage.setItem('freshblogs_reading_width', button.dataset.readingWidth); })); modeButtons.forEach((button) => button.addEventListener('click', () => setMode(page.dataset.readingModeActive !== 'true'))); const savedWidth = localStorage.getItem('freshblogs_reading_width'); page.dataset.readingWidth = ['narrow', 'balanced', 'wide'].includes(savedWidth) ? savedWidth : 'balanced'; updateSizeLabel(); document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && page.dataset.readingModeActive === 'true') setMode(false); }); document.querySelectorAll('[data-code-block]').forEach((block) => { const button = document.createElement('button'); button.type = 'button'; button.textContent = 'Kopyala'; button.className = 'absolute right-3 top-3 border border-white/30 bg-white/10 px-3 py-1 text-xs text-white'; button.addEventListener('click', async () => { await navigator.clipboard.writeText(block.innerText); button.textContent = 'Kopyalandı'; setTimeout(() => { button.textContent = 'Kopyala'; }, 1200); }); block.appendChild(button); });
-        });
-    </script>
+    @vite(['resources/js/features/reading-page.js', 'resources/js/features/giphy-comment-picker.js'])
 @endpush
 @endsection

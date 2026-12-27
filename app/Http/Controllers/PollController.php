@@ -28,6 +28,6 @@ class PollController extends Controller
             }
         });
 
-        return back()->with('success', 'Anket oyun kaydedildi.');
+        return back()->withFragment('anket')->with('success', 'Anket oyun kaydedildi.');
     }
 }

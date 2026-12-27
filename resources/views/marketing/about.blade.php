@@ -1,10 +1,32 @@
 @extends('layouts.fresh')
 
-@section('title', 'Manifesto · Fresh Blogs')
+@php
+    $title = \App\Models\SiteSetting::value('about_title') ?: 'Fresh Blogs nedir?';
+    $intro = \App\Models\SiteSetting::value('about_intro') ?: 'Teknoloji, tasarım ve üretkenlik üzerine yazıların yayınlandığı açık bir blog. Yazıları herkes okuyabilir, üye olan herkes yazabilir.';
+    $content = \App\Models\SiteSetting::value('about_content') ?: <<<'MARKDOWN'
+        ## Okumak
+
+        Yazıları tarihe, haftanın ilgisine veya okunma sayısına göre sıralayabilir, kategori ve etikete göre süzebilirsin. Beğendiğin yazıyı okuma listene ekleyince kaldığın yer de saklanır.
+
+        ## Yazmak
+
+        Yazını Markdown ile hazırlar, taslak olarak saklar, istersen ileri bir tarihe planlarsın. Yazıya kapak görseli, galeri ve anket ekleyebilirsin.
+
+        ## Tartışmak
+
+        Yazılara yorum ve yanıt bırakabilir, yazarları takip edebilirsin. Kurallara uymayan yorumları raporladığında editörler inceler.
+        MARKDOWN;
+@endphp
+
+@section('title', 'Hakkımızda · Fresh Blogs')
+@section('description', str($intro)->limit(160))
 
 @section('content')
     <main class="fb-page">
-        <header class="fb-page-header"><div><span class="fb-mono-label">Fresh Blogs / Manifesto</span><h1 class="fb-page-title">Taze fikirler,<br>sakin bir akış.</h1><p class="fb-page-lede">Fresh Blogs; teknoloji, tasarım ve üretkenlik üzerine yazıları keşfetmek, kendi fikrini yayımlamak ve iyi sorular etrafında konuşmak için tasarlandı.</p></div><a href="{{ route('feed') }}" class="fb-button fb-button-primary">Akışı keşfet ↗</a></header>
-        <section class="fb-layout-grid mt-16"><div class="fb-main-column"><div class="fb-panel"><span class="fb-mono-label">01 / Keşfet</span><h2 class="mt-4 text-3xl font-normal tracking-[-.06em]">Gürültünün içinde<br>net bir sinyal.</h2><p class="mt-5 max-w-xl text-sm leading-7 text-[var(--fb-muted)]">Sıralanabilir akışta yeni ve ilham veren yazıları bul. Bir fikrin etrafında dolaş, kaydet, yorum bırak ve kendi bağlantılarını kur.</p></div><div class="fb-panel"><span class="fb-mono-label">02 / Üret</span><h2 class="mt-4 text-3xl font-normal tracking-[-.06em]">Taslağını koru.<br>Fikrini yayınla.</h2><p class="mt-5 max-w-xl text-sm leading-7 text-[var(--fb-muted)]">Her kullanıcı kendi yazısını oluşturabilir. Taslaklarını sakla, doğru anda yayımla ve okurlarınla gerçek bir konuşma başlat.</p></div><div class="fb-panel"><span class="fb-mono-label">03 / Bağ kur</span><h2 class="mt-4 text-3xl font-normal tracking-[-.06em]">İyi sorular,<br>iyi karşılaşmalar.</h2><p class="mt-5 max-w-xl text-sm leading-7 text-[var(--fb-muted)]">Yazarları takip et, yazıları kaydet ve düşüncelerin etrafında saygılı bir topluluk inşa et.</p></div></div><aside class="fb-side-column"><div class="fb-panel bg-[var(--fb-ink)] text-[var(--fb-bg)]"><span class="fb-mono-label text-[var(--fb-signal)]">FB / 2026</span><p class="mt-8 text-4xl font-normal leading-[.95] tracking-[-.07em]">Okumak için gel.<br>Üretmek için kal.</p><p class="mt-8 text-sm leading-7 text-white/60">Büyük fikirler, onları paylaşacak alan bulduğunda büyür.</p></div></aside></section>
+        <header class="fb-page-header"><div><h1 class="fb-page-title">{{ $title }}</h1><p class="fb-page-lede">{{ $intro }}</p></div><a href="{{ route('feed') }}" class="fb-button fb-button-primary">Yazıları oku</a></header>
+        <section class="fb-layout-grid fb-about-grid">
+            <div class="fb-main-column fb-prose fb-about-content">{!! \App\Models\Post::renderMarkdown($content) !!}</div>
+            <aside class="fb-side-column"><div class="fb-panel"><h2 class="fb-panel-title"><span>Bir sorun mu var?</span></h2><p class="fb-panel-text">Öneri ve hata bildirimlerini iletişim formundan gönderebilirsin.</p><div class="mt-4 flex flex-wrap gap-2"><a href="{{ route('contact.create') }}" class="fb-button">Bize yaz</a>@guest<a href="{{ route('register') }}" class="fb-button fb-button-primary">Kayıt ol</a>@endguest</div></div></aside>
+        </section>
     </main>
 @endsection

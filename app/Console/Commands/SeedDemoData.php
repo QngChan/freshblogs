@@ -59,7 +59,7 @@ class SeedDemoData extends Command
             $this->components->info(sprintf('%d WebP kapak indirildi.', $downloaded));
         }
 
-        $this->components->info('Demo verisi tamamlandı. Demo kullanıcı parolası: password');
+        $this->components->info('Demo verisi tamamlandı. Demo kullanıcı parolası: '.config('freshblogs.demo_password'));
 
         return self::SUCCESS;
     }

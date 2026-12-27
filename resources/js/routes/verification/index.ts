@@ -227,10 +227,66 @@ send.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
         })
     
     send.form = sendForm
+/**
+* @see \App\Http\Controllers\Settings\ProfileController::local
+ * @see app/Http/Controllers/Settings/ProfileController.php:55
+ * @route '/email/verify-local'
+ */
+export const local = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: local.url(options),
+    method: 'post',
+})
+
+local.definition = {
+    methods: ["post"],
+    url: '/email/verify-local',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Settings\ProfileController::local
+ * @see app/Http/Controllers/Settings/ProfileController.php:55
+ * @route '/email/verify-local'
+ */
+local.url = (options?: RouteQueryOptions) => {
+    return local.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Settings\ProfileController::local
+ * @see app/Http/Controllers/Settings/ProfileController.php:55
+ * @route '/email/verify-local'
+ */
+local.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: local.url(options),
+    method: 'post',
+})
+
+    /**
+* @see \App\Http\Controllers\Settings\ProfileController::local
+ * @see app/Http/Controllers/Settings/ProfileController.php:55
+ * @route '/email/verify-local'
+ */
+    const localForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: local.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\Settings\ProfileController::local
+ * @see app/Http/Controllers/Settings/ProfileController.php:55
+ * @route '/email/verify-local'
+ */
+        localForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: local.url(options),
+            method: 'post',
+        })
+    
+    local.form = localForm
 const verification = {
     notice: Object.assign(notice, notice),
 verify: Object.assign(verify, verify),
 send: Object.assign(send, send),
+local: Object.assign(local, local),
 }
 
 export default verification

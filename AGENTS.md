@@ -85,29 +85,6 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Test the changed behavior and its important failure modes, but do not add tests beyond them.
 - Read the `testing-best-practices` skill before writing tests.
 
-=== inertia-laravel/core rules ===
-
-# Inertia
-
-- Inertia creates fully client-side rendered SPAs without modern SPA complexity, leveraging existing server-side patterns.
-- Components live in `resources/js/pages` (unless specified in `vite.config.js`). Use `Inertia::render()` for server-side routing instead of Blade views.
-- ALWAYS use `search-docs` tool for version-specific Inertia documentation and updated code examples.
-- IMPORTANT: Activate `inertia-react-development` when working with Inertia client-side patterns.
-
-# Inertia v3
-
-- Use all Inertia features from v1, v2, and v3. Check the documentation before making changes to ensure the correct approach.
-- New v3 features: standalone HTTP requests (`useHttp` hook), optimistic updates with automatic rollback, layout props (`useLayoutProps` hook), instant visits, simplified SSR via `@inertiajs/vite` plugin, custom exception handling for error pages.
-- Carried over from v2: deferred props, infinite scroll, merging props, polling, prefetching, once props, flash data.
-- When using deferred props, add an empty state with a pulsing or animated skeleton.
-- Axios has been removed. Use the built-in XHR client with interceptors, or install Axios separately if needed.
-- `Inertia::lazy()` / `LazyProp` has been removed. Use `Inertia::optional()` instead.
-- Prop types (`Inertia::optional()`, `Inertia::defer()`, `Inertia::merge()`) work inside nested arrays with dot-notation paths.
-- SSR works automatically in Vite dev mode with `@inertiajs/vite` - no separate Node.js server needed during development.
-- Event renames: `invalid` is now `httpException`, `exception` is now `networkError`.
-- `router.cancel()` replaced by `router.cancelAll()`.
-- The `future` configuration namespace has been removed - all v2 future options are now always enabled.
-
 === laravel/core rules ===
 
 # Do Things the Laravel Way
@@ -178,26 +155,21 @@ Use Wayfinder to generate TypeScript functions for Laravel routes. Import from `
 - Rerun a test after each change to it.
 - Run `vendor/bin/pest` to call the test runner directly. It accepts the same file path and `--filter=testName` arguments.
 
-=== inertia-react/core rules ===
-
-# Inertia + React
-
-- IMPORTANT: Activate `inertia-react-development` when working with Inertia React client-side patterns.
-
 </laravel-boost-guidelines>
 
 ## Fresh Blogs project conventions
 
 - Product language is Turkish. User-facing labels, validation messages, empty states, notifications, and error pages must be Turkish.
-- Product identity is Fresh Blogs: a technology, design, and productivity blog with a Reddit-inspired feed and an Apple-inspired, content-first visual system.
-- The existing Laravel 13 + Blade + Tailwind 4 stack is the source of truth for every visible site page, including settings and account security. React/TypeScript may support isolated browser interactions such as passkey registration, but route-rendered pages must be Blade views. Do not reintroduce the ZIP project's Laravel 9, Mix, or AdminLTE frontend stack.
+- Product identity is Fresh Blogs: a technology, design, and productivity blog with a Reddit-inspired feed and a content-first visual system: green primary, dark green secondary, yellow accent, and the ASCII terminal mascot Fidan (`<x-mascot>`). Use the `--fb-*` tokens and `<x-icon>`; no kickers above headings, decorative numbering, marquees, hard offset shadows, or Unicode glyph icons.
+- The existing Laravel 13 + Blade + Tailwind 4 stack is the source of truth for every visible site page, including settings and account security. React and Inertia are not installed; isolated browser interactions are plain JavaScript modules in `resources/js/features`, and every route-rendered page must be a Blade view. Do not reintroduce the ZIP project's Laravel 9, Mix, or AdminLTE frontend stack.
 - Every user may create posts. Posts must have an explicit draft/published/archived lifecycle and ownership policies.
 - Preserve the ZIP project's baseline features: authentication, posts, categories, images, comments and replies, reactions, GIF support, reports/moderation, contact messages, announcements, web push, maintenance mode, settings, and exception logs.
-- Keep the public landing and authentication screens visually expressive but lightweight. Use the existing GSAP dependency and CSS 3D layers before proposing a new frontend dependency; respect reduced motion.
+- Keep the public landing and authentication screens visually expressive but lightweight. Use the existing GSAP dependency before proposing a new frontend dependency; respect reduced motion.
 - Keep the feed minimal and readable. Use server-side filtering/pagination, eager loading, and server-authoritative writes for reactions, saves, follows, comments, and notifications.
 - Account security pages that belong to the visible Blade surface, including open session management, must remain Blade views with CSRF-protected forms and user-scoped database queries.
-- New frontend calls to Laravel routes must use Wayfinder-generated helpers. Do not hardcode route URLs in React components.
+- New frontend calls to Laravel routes must use Wayfinder-generated helpers. Do not hardcode route URLs in JavaScript modules.
 - Keep the required delivery files current: `README.md`, `PROJE-SURECI.md`, a SQL export, seed data, and example credentials for admin, content manager, and user accounts.
+- The project runs locally only: SQLite by default, local MySQL optionally. Do not add Docker, Supabase, Vercel, or other hosted services. Installation must stay a single command (`composer setup`); `composer dev` starts everything.
 - Web Push uses the installed `minishlink/web-push` package, VAPID configuration, a service worker, and the queued `SendAnnouncementPush` job. Keep browser subscription writes server-authoritative and user-scoped.
-- The visible notifications page remains Blade; `resources/js/web-push.js` is an isolated browser interaction and must respect reduced capability when service workers or notifications are unavailable.
-- Maintain `AI-CONTEXT.md` after every work turn with completed changes, current state, verification, blockers, decisions, and next tasks so another agent can resume without relying on chat context.
+- The visible notifications page remains Blade; `resources/js/features/web-push.js` is an isolated browser interaction and must respect reduced capability when service workers or notifications are unavailable.
+- Maintain `docs/AI-CONTEXT.md` after every work turn with completed changes, current state, verification, blockers, decisions, and next tasks so another agent can resume without relying on chat context.

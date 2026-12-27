@@ -27,12 +27,37 @@ it('publishes announcements to every user', function () {
     $this->actingAs($recipient)->get('/notifications')->assertOk()->assertSee('Fresh Blogs güncellemesi');
 });
 
-it('redirects visitors to maintenance while keeping admin access', function () {
+it('blocks visitors with 503 during maintenance while keeping admin and login access', function () {
     $admin = User::factory()->create(['role' => 'admin']);
     SiteSetting::set('maintenance_mode', true, 'boolean');
 
-    $this->get('/feed')->assertRedirect(route('maintenance'));
-    $this->actingAs($admin)->get('/admin')->assertOk();
+    $this->get('/feed')->assertStatus(503)->assertHeader('Retry-After')->assertSee('Birazdan yeniden buradayız');
+    $this->getJson('/feed')->assertStatus(503)->assertJsonStructure(['message']);
+    $this->get('/login')->assertOk();
+    $this->get('/admin')->assertRedirect('/login');
+    $this->actingAs(User::factory()->create())->get('/feed')->assertStatus(503)->assertSee('Çıkış yap');
+    $this->actingAs($admin)->get('/admin')->assertOk()->assertSee('Bakım modu açık');
+    $this->actingAs($admin)->get('/feed')->assertOk();
+});
+
+it('lets an administrator finish the two factor challenge during maintenance', function () {
+    $admin = User::factory()->create([
+        'role' => 'admin',
+        'password' => 'password',
+    ]);
+    $admin->forceFill([
+        'two_factor_secret' => encrypt('secret'),
+        'two_factor_recovery_codes' => encrypt(json_encode(['kurtarma-kodu'])),
+        'two_factor_confirmed_at' => now(),
+    ])->save();
+    SiteSetting::set('maintenance_mode', true, 'boolean');
+
+    $this->post('/login', ['email' => $admin->email, 'password' => 'password'])->assertRedirect('/two-factor-challenge');
+    $this->get('/two-factor-challenge')->assertOk();
+    $this->post('/two-factor-challenge', ['recovery_code' => 'kurtarma-kodu'])->assertRedirect();
+    $this->assertAuthenticatedAs($admin);
+    $this->post('/logout')->assertRedirect();
+    $this->assertGuest();
 });
 
 it('stores authenticated contact messages for the admin team', function () {

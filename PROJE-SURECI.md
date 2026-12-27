@@ -1,54 +1,140 @@
-# Fresh Blogs Proje Süreci
+# Fresh Blogs: Proje Süreci
 
-## Proje konusu ve kimlik
+## 1. Konu ve site adı
 
-Fresh Blogs; teknoloji, tasarım ve üretkenlik konularında yazıların paylaşıldığı, Reddit benzeri sıralanabilir bir blog akışıdır. Marka dili Apple'ın içerik öncelikli, sade ve erişilebilir yaklaşımını; landing ve kimlik doğrulama ekranları ise hafif CSS 3D katmanlarıyla daha etkileyici bir sunumu referans alır.
+**Site adı:** Fresh Blogs
+**Konu:** Teknoloji, tasarım ve üretkenlik
 
-## Mimari kararlar
+Herkesin yazı yayınlayabildiği, sıralanabilir bir akışı olan blog. Görsel kimlik: ana renk yeşil, ikincil renk koyu yeşil, vurgu rengi sarı. Maskot Fidan, terminal penceresinde ASCII karakterlerle çizilir; kayıt ve giriş formunda ad yazılırken gülümser, şifre yazılırken gözlerini kapatır, şifre gösterilince tek gözünü açar (`resources/views/components/mascot.blade.php`, `resources/js/features/mascot.js`).
 
-- Backend: Laravel 13 ve PHP 8.5.
-- Görünür tüm site sayfaları: Blade + Tailwind CSS 4 + Vite.
-- React/TypeScript: yalnızca passkey gibi izole tarayıcı etkileşimlerinde kullanılabilir.
-- Kimlik doğrulama: Laravel Fortify, 2FA ve passkey.
-- Veritabanı: yerel MySQL `freshblogs`; testler SQLite bellek veritabanında çalışır.
-- Kullanıcı dili: Türkçe; açık/koyu tema ve reduced-motion desteği.
+## 2. Geliştirme adımları
 
-## Roller
+1. **İnceleme:** Temel proje `blogornek11b` kuruldu, kullanıcı ve yönetim tarafı gezilip özellik listesi çıkarıldı.
+2. **İskelet:** Laravel 13 projesi açıldı, Fortify ile giriş sistemi kuruldu.
+3. **Veritabanı:** Yazı, kategori, yorum, tepki, duyuru, mesaj ve ayar tabloları migration olarak yazıldı.
+4. **Temel özellikler:** Yazı yaşam döngüsü, yorumlar, moderasyon, duyurular, bakım modu, hata kayıtları.
+5. **Tasarım:** Ortak Blade düzenleri ve `resources/css/app.css` içindeki tasarım sistemi hazırlandı.
+6. **Ek özellikler:** Takip, anket, okuma geçmişi, 2FA, passkey, istatistikler ve diğerleri eklendi.
+7. **Karşılaştırma:** Temel projeyle yeniden karşılaştırılıp eksikler tamamlandı: kullanıcı yönetimi, askıya alma, planlı yayın, etiketler, SEO, site bandı, bildirim raporu.
+8. **Test:** Her sayfa ve form tarayıcıda denendi, bulunan hatalar düzeltildi, Pest testleri yazıldı.
+9. **Teslim:** Tek komutla kurulum, örnek veri, SQL dosyası ve belgeler hazırlandı.
 
-- Ziyaretçi: landing, public feed, arama, kategoriler ve yayınlanmış yazılar.
-- Kullanıcı: yazı, yorum/yanıt, reaksiyon, kaydetme, okuma geçmişi, takip ve bildirimler.
-- İçerik yöneticisi: yazı, görsel, kategori, yorum ve moderasyon yönetimi.
-- Admin: tüm içerik yetkileri, kullanıcı/rol, duyuru, ayarlar, bakım modu, push ve log yönetimi.
+Geliştirme sırasında yapay zekâ araçlarından yardımcı olarak yararlanıldı.
 
-## Zorunlu temel özellikler
+## 3. Proje hiyerarşisi
 
-Auth, yazı/kategori/görsel yönetimi, taslak-yayın-arşiv yaşam döngüsü, yorum ve yanıtlar, reaksiyonlar, GIF, raporlama, moderasyon denemeleri, duyurular, iletişim mesajları, web push, bakım modu, site ayarları, exception logları, özel hata sayfaları, responsive Blade ekranları, seed verileri, SQL export ve örnek hesaplar tamamlandı.
+### Roller
 
-Ek olarak takip, yazar profilleri, RSS, canlı arama, arşiv/trend, kaydedilenler, okuma geçmişi, veri export'u, KVKK çerez bandı, anketler, otomatik taslak, admin istatistikleri, etkinlik günlüğü, 2FA, açık oturum yönetimi ve erişilebilirlik iyileştirmeleri eklendi.
+| Rol | Veritabanındaki değeri | Erişim |
+| --- | --- | --- |
+| Ziyaretçi | yok | Okuma sayfaları, arama, iletişim formu, kayıt ve giriş |
+| Kullanıcı | `user` | Ziyaretçi + yazı yazma, yorum, tepki, kaydetme, takip, bildirimler, hesap ayarları |
+| Editör | `content_manager` | Kullanıcı + yönetimde yazılar, kategoriler, yorumlar, raporlar, yasaklı kelimeler |
+| Yönetici | `admin` | Editör + kullanıcılar, duyurular, iletişim mesajları, site ayarları, bakım modu, kayıtlar |
 
-## Demo veri üretimi
+Erişim `routes/web.php` içindeki `auth`, `content.manager` ve `admin` middleware'leriyle, yazı ve yorum sahipliği ise `app/Policies` ile denetlenir.
 
-`demo:seed` komutu normal `DatabaseSeeder` akışından ayrı tutulur. Varsayılan çalışmada 1000 demo kullanıcısı, 1000 yayınlanmış ve Türkçe içerikli post, post izlenme/beğeni dağılımı, 5000 yorum, 5000 yanıt ve 500 WebP kapak oluşturulur. Yüksek izlenmeli yazılar ağırlıklı olarak daha fazla yorum alır.
+### Sayfalar
 
-```bash
-php artisan demo:seed --fresh
-php artisan demo:seed --covers-only --covers=500
-```
+- **Herkese açık:** Ana sayfa `/`, Akış `/feed`, Arşiv `/archive`, Yazı `/posts/{slug}`, Yazar `/authors/{id}`, Hakkımızda `/about`, İletişim `/contact`, KVKK `/kvkk`, RSS `/rss.xml`, `/sitemap.xml`, `/robots.txt`
+- **Giriş işlemleri:** `/login`, `/register`, `/forgot-password`, `/reset-password`, e-posta doğrulama, iki aşamalı doğrulama
+- **Kullanıcı menüsü:** Kontrol merkezi, Keşfet, Arşiv, Yeni yazı, Okuma listesi, Yorumlarım, Mesajlarım, Bildirimler, Oturumlar, Ayarlar (profil, güvenlik, görünüm)
+- **Yönetim menüsü `/admin`:**
+  - İçerik: Genel bakış, Yazılar, Kategoriler
+  - Topluluk: Raporlar, Yorumlar, Yasaklı kelimeler
+  - Sistem (yalnızca yönetici): Kullanıcılar, Duyurular, İletişim, Site ayarları, Etkinlik günlüğü, Hata kayıtları
 
-Komut tekrar çalıştırılırken veri kaybını önlemek için mevcut demo veri seti varsa `--fresh` ister. Sadece SQLite/test gibi ağ erişimi olmayan ortamlarda `--skip-covers` ile veri tabanı seti oluşturulabilir.
+## 4. Temel projeden çıkarılan özellikler
 
-## Web Push akışı
+**Kullanıcı tarafı**
 
-VAPID anahtarları `WEBPUSH_SUBJECT`, `WEBPUSH_PUBLIC_KEY` ve `WEBPUSH_PRIVATE_KEY` ile yapılandırılır. Kullanıcı bildirim ekranından service worker aboneliği oluşturur. Admin duyurusu push olarak işaretlendiğinde `SendAnnouncementPush` kuyruğa alınır. Zamanı gelen duyurular `notifications:send-push` komutuyla ve scheduler üzerinden gönderilir. Kuyruk için `php artisan queue:work`, scheduler için `php artisan schedule:work` çalıştırılmalıdır.
+- Kayıt, giriş, çıkış, şifre sıfırlama
+- Yazı listesi, arama, kategori ve etiket filtresi, popüler yazılar
+- Yazı sayfası, görüntülenme, yazı tepkisi
+- Yorum, yanıt, düzenleme, silme, yorum tepkisi, yorum bildirme
+- Uygunsuz kelime denetimi
+- Yazar/kullanıcı sayfası ve kendi yorumları
+- Bildirimler: okundu, tümünü okundu say, silme
+- Site üst bandı
+- Hakkımızda ve iletişim formu
+- SEO etiketleri, `sitemap.xml`, `robots.txt`
 
-## Teslim doğrulaması
+**Yönetim tarafı**
 
-- [x] 50 feature test ve 162 assertion başarılı.
-- [x] `vendor/bin/pint --format agent` başarılı.
-- [x] `php artisan view:cache --no-interaction` başarılı.
-- [x] `npm.cmd run types:check` başarılı.
-- [x] `npm.cmd run build` başarılı.
-- [x] `database/freshblogs.sql`, migration alanlarıyla güncellendi.
-- [x] `README.md`, `AGENTS.md`, seed verileri ve örnek hesaplar güncel tutuldu.
+- Özet ekranı
+- Yazı yönetimi, yayına alma/kaldırma, ileri tarihe planlama, görsel yükleme, SEO alanları
+- Kategori ve etiketler, formdan yeni kategori
+- Yorum ve rapor yönetimi
+- Kullanıcı yönetimi: arama, rol, bilgi ve şifre değiştirme, askıya alma, silme, kullanıcı olarak görüntüleme
+- Ziyaret ve kayıt istatistikleri
+- Bildirim/duyuru gönderme, hedef kitle, okunma raporu, toplu silme
+- İletişim mesajlarını okuma, yanıtlama, silme
+- Site ayarları: ad, slogan, logo, paylaşım görseli, hakkımızda metni
+- Hata kayıtları
 
-Not: Son migration doğrulaması testlerin SQLite migration akışı içinde başarılıdır. Yerel MySQL servisi kapalı olduğunda doğrudan MySQL migration komutu bağlantı hatası verir; uygulama çalıştırılmadan önce MySQL/XAMPP servisinin açılması gerekir.
+**Ayrıca:** Bakım modu, push notification, özel hata sayfaları
+
+## 5. Ek Özellik Havuzundan eklenenler
+
+| No | Özellik | Puan | İlgili dosya |
+| --- | --- | --- | --- |
+| 1 | Tahmini okuma süresi | 1 | `PostController` |
+| 2 | İçindekiler tablosu | 2 | `posts/show.blade.php`, `reading-page.js` |
+| 3 | Okuma ilerleme çubuğu | 1 | `reading-page.js` |
+| 4 | Karanlık mod | 1 | `layouts/fresh.blade.php` |
+| 5 | Yazı boyutu ve okuma modu | 1 | `reading-page.js` |
+| 6 | Okuma listesi | 2 | `BookmarkController` |
+| 7 | Okuma geçmişi, kaldığın yerden devam | 2 | `ReadingHistoryController` |
+| 10 | Yazdırma / PDF görünümü | 2 | `app.css` (`@media print`) |
+| 12 | Canlı arama | 2 | `LiveSearchController` |
+| 13 | Etiket bulutu | 1 | `FeedController` |
+| 14 | Arşiv (yıl / ay) | 1 | `ArchiveController` |
+| 15 | Trend yazılar (son 7 gün) | 1 | `FeedController` |
+| 17 | Sonsuz kaydırma | 2 | `feed/index.blade.php` |
+| 18 | Yazar takibi ve yeni yazı bildirimi | 2 | `FollowController`, `PostPublisher` |
+| 21 | Yazı içi anket | 2 | `PollController` |
+| 23 | En iyi yanıt | 1 | `CommentController` |
+| 27 | Otomatik taslak kaydetme (tarayıcıda) | 2 | `post-editor.js` |
+| 38 | Grafikli istatistikler | 2 | `Admin/DashboardController` |
+| 39 | CSV dışa aktarma | 2 | `Admin/UserController`, `Admin/PostManagementController` |
+| 40 | Etkinlik günlüğü | 2 | `ActivityLog` |
+| 42 | İki adımlı doğrulama | 3 | `FortifyServiceProvider` |
+| 44 | Oturum yönetimi | 2 | `SessionManagementController` |
+| 45 | Yasaklı kelimeleri panelden yönetme | 1 | `Admin/BannedWordController` |
+| 46 | KVKK çerez bandı ve aydınlatma metni | 1 | `marketing/privacy.blade.php` |
+| 47 | Hesabımı sil / verilerimi indir | 2 | `AccountDataController` |
+| 49 | RSS | 1 | `RssController` |
+| 55 | GitHub'da yayınlama | 2 | https://github.com/QngChan/freshblogs |
+| 56 | Otomatik testler | 3 | `tests/` |
+
+**Toplam:** 47 puan
+
+Kısmen bulunan, puana eklenmeyenler: 11 (kopyala düğmesi var, renklendirme yok), 53 (paylaşım düğmeleri var, sayaç yok), 58 (klavye ve ekran okuyucu düzenlemeleri var, tam denetim yapılmadı).
+
+### Kendi bulduğumuz özellikler
+
+- **H1. Passkey ile giriş:** Parolasız, cihaz kilidiyle giriş (`resources/js/features/passkey-*.js`).
+- **H2. GIF'li yorumlar:** Giphy seçicisi (`giphy-comment-picker.js`).
+- **H3. Markdown editörü:** Araç çubuğu, canlı önizleme ve metin içine görsel yükleme (`post-editor.js`).
+
+## 6. Savunma için kısa yol haritası
+
+| Konu | Bakılacak yer |
+| --- | --- |
+| Route | `routes/web.php` |
+| Controller | `app/Http/Controllers/FeedController.php` |
+| Middleware | `app/Http/Middleware/EnsureNotInMaintenance.php` (bakım modu) |
+| Migration | `database/migrations` |
+| Seeder | `database/seeders/DatabaseSeeder.php`, `PostSeeder.php` |
+| Eloquent ilişkileri | `app/Models/Post.php` |
+| Blade düzeni | `resources/views/layouts/fresh.blade.php` |
+| Form doğrulama | `app/Http/Requests/StorePostRequest.php` |
+
+**Push bildirimi nasıl gidiyor?** Tarayıcı abonelik oluşturur (`web-push.js`), sunucu bunu kaydeder (`WebPushSubscriptionController`). Yönetici duyuru gönderince `SendAnnouncementPush` işi kuyruğa girer, `WebPushService` mesajı VAPID anahtarıyla imzalayıp gönderir, `public/sw.js` bildirimi gösterir. İleri tarihli duyuruları zamanlayıcı gönderir.
+
+## 7. Doğrulama
+
+- Pest testleri: 151 test başarılı.
+- `composer setup` boş bir klasörde baştan denendi.
+- Migration ve seeder hem SQLite hem MySQL üzerinde çalıştırıldı.
+- `database/freshblogs.sql` boş bir MySQL veritabanına geri yüklenerek denendi.

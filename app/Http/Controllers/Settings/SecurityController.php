@@ -24,6 +24,8 @@ class SecurityController extends Controller
             ...(Features::canManageTwoFactorAuthentication() ? [
                 'twoFactorEnabled' => $request->user()->hasEnabledTwoFactorAuthentication(),
                 'requiresConfirmation' => Fortify::confirmsTwoFactorAuthentication(),
+                'twoFactorPending' => $request->user()->two_factor_secret !== null && $request->user()->two_factor_confirmed_at === null,
+                'passwordConfirmed' => time() - $request->session()->get('auth.password_confirmed_at', 0) < config('auth.password_timeout', 10800),
             ] : []),
             'passkeys' => Features::canManagePasskeys()
                 ? $request->user()
@@ -55,7 +57,8 @@ class SecurityController extends Controller
         $request->user()->update([
             'password' => $request->password,
         ]);
+        $request->user()->closeSessions(except: $request->session()->getId());
 
-        return back()->with('success', 'Parolan güncellendi.');
+        return back()->with('success', 'Şifren güncellendi. Diğer cihazlardaki oturumların kapatıldı.');
     }
 }

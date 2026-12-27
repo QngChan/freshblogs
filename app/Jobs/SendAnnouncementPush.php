@@ -18,6 +18,9 @@ class SendAnnouncementPush implements ShouldQueue
 
     public array $backoff = [10, 60, 300];
 
+    /** Duyuru gönderimden önce silinirse iş sessizce düşer. */
+    public bool $deleteWhenMissingModels = true;
+
     /**
      * Create a new job instance.
      */
@@ -28,8 +31,6 @@ class SendAnnouncementPush implements ShouldQueue
      */
     public function handle(WebPushService $webPush): void
     {
-        if ($webPush->sendAnnouncement($this->announcement)) {
-            $this->announcement->forceFill(['push_sent_at' => now()])->save();
-        }
+        $webPush->sendAnnouncement($this->announcement);
     }
 }

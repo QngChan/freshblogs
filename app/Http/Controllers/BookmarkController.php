@@ -20,6 +20,6 @@ class BookmarkController extends Controller
             Bookmark::query()->create(['user_id' => $request->user()->id, 'post_id' => $post->id]);
         }
 
-        return back()->with('success', $bookmark ? 'Yazı kayıtlardan çıkarıldı.' : 'Yazı okuma listene eklendi.');
+        return back()->withFragment('etkilesim')->with('success', $bookmark ? 'Yazı kayıtlardan çıkarıldı.' : 'Yazı okuma listene eklendi.');
     }
 }

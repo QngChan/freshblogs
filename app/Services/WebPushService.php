@@ -3,14 +3,17 @@
 namespace App\Services;
 
 use App\Models\Announcement;
-use App\Models\User;
+use App\Models\WebPushSubscription;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Minishlink\WebPush\Subscription;
 use Minishlink\WebPush\WebPush;
 use Throwable;
 
 class WebPushService
 {
+    private ?WebPush $client = null;
+
     public function configured(): bool
     {
         foreach (['subject', 'public_key', 'private_key'] as $key) {
@@ -29,86 +32,96 @@ class WebPushService
         return is_string($publicKey) && $publicKey !== '' ? $publicKey : null;
     }
 
+    /**
+     * Duyuruyu alıcıların kayıtlı tarayıcılarına bir kez gönderir ve sonucu duyuruya yazar.
+     */
     public function sendAnnouncement(Announcement $announcement): bool
     {
-        if (! $announcement->push_enabled || ! $this->configured()) {
+        if (! $this->configured() || ! $announcement->isPushDue()) {
             return false;
         }
 
-        $payload = [
-            'title' => $announcement->title,
-            'body' => $announcement->body,
-            'url' => $announcement->action_url ?: route('notifications.index'),
-            'type' => $announcement->type,
-        ];
+        // Kuyruk ile zamanlayıcı aynı anda çalışırsa yalnızca ilk gelen gönderir.
+        $claimed = Announcement::query()
+            ->whereKey($announcement->id)
+            ->whereNull('push_sent_at')
+            ->update(['push_sent_at' => now()]);
 
-        $announcement->recipients()->with('webPushSubscriptions')->get()->each(
-            fn (User $user): int => $this->sendToUser($user, $payload),
-        );
+        if ($claimed === 0) {
+            return false;
+        }
+
+        $subscriptions = WebPushSubscription::query()
+            ->whereIn('user_id', $announcement->recipients()->whereNull('suspended_at')->select('users.id'))
+            ->get();
+        [$sentCount, $errors] = $this->deliver($subscriptions, [
+            'title' => $announcement->title,
+            'body' => Str::limit($announcement->body, 300),
+            'url' => $announcement->action_url ?: route('notifications.index', absolute: false),
+            'type' => $announcement->type,
+        ]);
+
+        $announcement->update([
+            'push_success_count' => $sentCount,
+            'push_failure_count' => count($errors),
+            'push_error' => $errors === [] ? null : Str::limit($errors[0], 480),
+        ]);
+        $announcement->refresh();
 
         return true;
     }
 
     /**
+     * @param  iterable<int, WebPushSubscription>  $subscriptions
      * @param  array{title: string, body: string, url: string, type: string}  $payload
+     * @return array{int, list<string>} Ulaşılan cihaz sayısı ve hata mesajları
      */
-    public function sendToUser(User $user, array $payload): int
+    private function deliver(iterable $subscriptions, array $payload): array
     {
-        if (! $this->configured()) {
-            return 0;
-        }
+        $sentCount = 0;
+        $errors = [];
 
-        try {
-            $webPush = new WebPush([
-                'VAPID' => [
-                    'subject' => config('services.webpush.subject'),
-                    'publicKey' => config('services.webpush.public_key'),
-                    'privateKey' => config('services.webpush.private_key'),
-                ],
-            ], ['TTL' => 300, 'urgency' => 'normal']);
+        foreach ($subscriptions as $subscription) {
+            try {
+                $report = $this->client()->sendOneNotification(Subscription::create([
+                    'endpoint' => $subscription->endpoint,
+                    'publicKey' => $subscription->public_key,
+                    'authToken' => $subscription->auth_token,
+                    'contentEncoding' => $subscription->content_encoding,
+                ]), json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
 
-            foreach ($user->webPushSubscriptions as $storedSubscription) {
-                $subscriptionData = $storedSubscription->subscription ?: [
-                    'endpoint' => $storedSubscription->endpoint,
-                    'publicKey' => $storedSubscription->public_key,
-                    'authToken' => $storedSubscription->auth_token,
-                    'contentEncoding' => $storedSubscription->content_encoding,
-                ];
-                $webPush->queueNotification(
-                    Subscription::create($subscriptionData),
-                    json_encode($payload, JSON_THROW_ON_ERROR),
-                );
-            }
-
-            $sent = 0;
-            foreach ($webPush->flush() as $report) {
                 if ($report->isSuccess()) {
-                    $sent++;
+                    $sentCount++;
 
                     continue;
                 }
 
                 if ($report->isSubscriptionExpired()) {
-                    $user->webPushSubscriptions()
-                        ->where('endpoint_hash', hash('sha256', $report->getEndpoint()))
-                        ->delete();
+                    $subscription->delete();
+
+                    continue;
                 }
 
-                Log::warning('Web Push gönderimi başarısız.', [
-                    'user_id' => $user->id,
-                    'reason' => $report->getReason(),
-                    'expired' => $report->isSubscriptionExpired(),
-                ]);
+                $reason = $report->getReason();
+            } catch (Throwable $exception) {
+                $reason = $exception->getMessage();
             }
 
-            return $sent;
-        } catch (Throwable $exception) {
-            Log::error('Web Push gönderimi sırasında hata oluştu.', [
-                'user_id' => $user->id,
-                'exception' => $exception,
-            ]);
-
-            return 0;
+            $errors[] = $reason;
+            Log::warning('Web Push gönderimi başarısız.', ['user_id' => $subscription->user_id, 'reason' => $reason]);
         }
+
+        return [$sentCount, $errors];
+    }
+
+    private function client(): WebPush
+    {
+        return $this->client ??= new WebPush([
+            'VAPID' => [
+                'subject' => config('services.webpush.subject'),
+                'publicKey' => config('services.webpush.public_key'),
+                'privateKey' => config('services.webpush.private_key'),
+            ],
+        ], ['TTL' => 86400, 'urgency' => 'normal']);
     }
 }

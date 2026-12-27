@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Comment;
 use App\Models\Post;
 use App\Models\PostReaction;
+use App\Services\DeviceName;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -39,15 +40,7 @@ class UserDashboardController extends Controller
             ->limit(3)
             ->get(['id', 'subject', 'status', 'reply', 'created_at']);
 
-        $announcements = $user->announcements()
-            ->whereNotNull('published_at')
-            ->wherePivotNull('deleted_at')
-            ->where(function (Builder $query): void {
-                $query->whereNull('starts_at')->orWhere('starts_at', '<=', now());
-            })
-            ->where(function (Builder $query): void {
-                $query->whereNull('ends_at')->orWhere('ends_at', '>', now());
-            })
+        $announcements = $user->inbox()
             ->latest('announcements.published_at')
             ->limit(3)
             ->get(['announcements.id', 'announcements.title', 'announcements.body', 'announcements.published_at']);
@@ -59,6 +52,7 @@ class UserDashboardController extends Controller
             ->get()
             ->map(function (object $session) use ($request): object {
                 $session->is_current = $session->id === $request->session()->getId();
+                $session->device = DeviceName::from($session->user_agent);
 
                 return $session;
             });
@@ -82,11 +76,6 @@ class UserDashboardController extends Controller
             'messages' => $messages,
             'announcements' => $announcements,
             'sessions' => $sessions,
-            'unreadNotifications' => $user->announcements()
-                ->wherePivotNull('read_at')
-                ->wherePivotNull('deleted_at')
-                ->whereNotNull('published_at')
-                ->count(),
             'openMessages' => $user->contactMessages()->where('status', 'open')->count(),
         ]);
     }

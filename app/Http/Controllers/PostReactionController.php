@@ -24,6 +24,6 @@ class PostReactionController extends Controller
             );
         }
 
-        return back();
+        return back()->withFragment('etkilesim');
     }
 }

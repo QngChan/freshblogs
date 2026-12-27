@@ -14,17 +14,25 @@ class SiteSetting extends Model
 
     protected $fillable = ['key', 'value', 'type'];
 
+    private const CACHE_KEY = 'site-settings';
+
     public static function value(string $key, mixed $default = null): mixed
     {
-        return Cache::remember("site-setting:{$key}", now()->addMinutes(10), function () use ($key, $default): mixed {
-            $setting = static::query()->where('key', $key)->first();
+        $settings = Cache::remember(self::CACHE_KEY, now()->addMinutes(10), fn (): array => static::query()
+            ->get(['key', 'value', 'type'])
+            ->keyBy('key')
+            ->map(fn (self $setting): array => ['value' => $setting->value, 'type' => $setting->type])
+            ->all());
 
-            return $setting === null ? $default : match ($setting->type) {
-                'boolean' => filter_var($setting->value, FILTER_VALIDATE_BOOLEAN),
-                'integer' => (int) $setting->value,
-                default => $setting->value,
-            };
-        });
+        if (! isset($settings[$key])) {
+            return $default;
+        }
+
+        return match ($settings[$key]['type']) {
+            'boolean' => filter_var($settings[$key]['value'], FILTER_VALIDATE_BOOLEAN),
+            'integer' => (int) $settings[$key]['value'],
+            default => $settings[$key]['value'],
+        };
     }
 
     public static function set(string $key, mixed $value, string $type = 'string'): self
@@ -33,7 +41,7 @@ class SiteSetting extends Model
             ['key' => $key],
             ['value' => is_bool($value) ? ($value ? '1' : '0') : (string) $value, 'type' => $type],
         );
-        Cache::forget("site-setting:{$key}");
+        Cache::forget(self::CACHE_KEY);
 
         return $setting;
     }

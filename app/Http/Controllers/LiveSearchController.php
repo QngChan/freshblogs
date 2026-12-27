@@ -10,7 +10,7 @@ class LiveSearchController extends Controller
 {
     public function __invoke(Request $request): JsonResponse
     {
-        $query = $request->string('q')->trim()->limit(100)->toString();
+        $query = is_string($request->query('q')) ? mb_substr(trim($request->query('q')), 0, 100) : '';
 
         if (mb_strlen($query) < 2) {
             return response()->json(['data' => []]);

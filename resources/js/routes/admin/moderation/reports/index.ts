@@ -79,7 +79,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\Admin\ModerationController::update
- * @see app/Http/Controllers/Admin/ModerationController.php:21
+ * @see app/Http/Controllers/Admin/ModerationController.php:30
  * @route '/admin/moderation/reports/{report}'
  */
 export const update = (args: { report: number | { id: number } } | [report: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -94,7 +94,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ModerationController::update
- * @see app/Http/Controllers/Admin/ModerationController.php:21
+ * @see app/Http/Controllers/Admin/ModerationController.php:30
  * @route '/admin/moderation/reports/{report}'
  */
 update.url = (args: { report: number | { id: number } } | [report: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -127,7 +127,7 @@ update.url = (args: { report: number | { id: number } } | [report: number | { id
 
 /**
 * @see \App\Http\Controllers\Admin\ModerationController::update
- * @see app/Http/Controllers/Admin/ModerationController.php:21
+ * @see app/Http/Controllers/Admin/ModerationController.php:30
  * @route '/admin/moderation/reports/{report}'
  */
 update.put = (args: { report: number | { id: number } } | [report: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -137,7 +137,7 @@ update.put = (args: { report: number | { id: number } } | [report: number | { id
 
     /**
 * @see \App\Http\Controllers\Admin\ModerationController::update
- * @see app/Http/Controllers/Admin/ModerationController.php:21
+ * @see app/Http/Controllers/Admin/ModerationController.php:30
  * @route '/admin/moderation/reports/{report}'
  */
     const updateForm = (args: { report: number | { id: number } } | [report: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -152,7 +152,7 @@ update.put = (args: { report: number | { id: number } } | [report: number | { id
 
             /**
 * @see \App\Http\Controllers\Admin\ModerationController::update
- * @see app/Http/Controllers/Admin/ModerationController.php:21
+ * @see app/Http/Controllers/Admin/ModerationController.php:30
  * @route '/admin/moderation/reports/{report}'
  */
         updateForm.put = (args: { report: number | { id: number } } | [report: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

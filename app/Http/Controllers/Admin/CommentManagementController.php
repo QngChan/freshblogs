@@ -18,11 +18,16 @@ class CommentManagementController extends Controller
     public function index(Request $request): View
     {
         $filter = $request->string('filter')->toString();
+        $search = $request->string('q')->trim()->toString();
         abort_unless(in_array($filter, ['', 'reported', 'hidden', 'visible'], true), 404);
 
         return view('admin.comments.index', [
             'comments' => Comment::query()
-                ->with(['post', 'user', 'reports'])
+                ->with(['post:id,title,slug', 'user:id,name'])
+                ->withCount(['reports as open_reports_count' => fn ($query) => $query->where('status', 'open')])
+                ->when($search !== '', fn ($query) => $query->where(fn ($match) => $match
+                    ->whereLike('body', "%{$search}%")
+                    ->orWhereRelation('user', 'name', 'like', "%{$search}%")))
                 ->when($filter === 'reported', fn ($query) => $query->whereHas('reports', fn ($reports) => $reports->where('status', 'open')))
                 ->when($filter === 'hidden', fn ($query) => $query->where('status', 'hidden'))
                 ->when($filter === 'visible', fn ($query) => $query->where('status', 'visible'))
@@ -30,6 +35,7 @@ class CommentManagementController extends Controller
                 ->paginate(25)
                 ->withQueryString(),
             'filter' => $filter,
+            'search' => $search,
             'pendingModerationCount' => CommentModerationAttempt::query()->where('status', 'pending')->count(),
         ]);
     }
@@ -57,8 +63,9 @@ class CommentManagementController extends Controller
 
     public function update(Request $request, Comment $comment): RedirectResponse
     {
-        $data = $request->validate(['body' => ['required', 'string', 'max:500']]);
-        $body = trim($data['body']);
+        $isGifComment = $comment->giphy_id !== null || $comment->gif_path !== null;
+        $data = $request->validate(['body' => [$isGifComment ? 'nullable' : 'required', 'string', 'max:500']], attributes: ['body' => 'yorum']);
+        $body = trim($data['body'] ?? '');
         $matchedCategories = app(CommentModerationService::class)->matchingCategories($body);
 
         if ($matchedCategories !== []) {
@@ -95,11 +102,14 @@ class CommentManagementController extends Controller
 
     public function destroy(Comment $comment): RedirectResponse
     {
-        if ($comment->gif_path !== null) {
-            Storage::disk('public')->delete($comment->gif_path);
-        }
+        // Yanıtlar üst yorumla birlikte silinir; aksi hâlde bağımsız yorum gibi görünürler.
+        foreach ([...$comment->replies, $comment] as $deleted) {
+            if ($deleted->gif_path !== null) {
+                Storage::disk('public')->delete($deleted->gif_path);
+            }
 
-        $comment->delete();
+            $deleted->delete();
+        }
 
         return back()->with('success', 'Yorum silindi.');
     }

@@ -32,4 +32,20 @@ class StoreCommentRequest extends FormRequest
             'giphy_id' => ['nullable', 'string', 'max:64', 'regex:/^[A-Za-z0-9_-]+$/'],
         ];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return ['body.required_without' => 'Yorum boş olamaz; metin yaz veya GIF ekle.'];
+    }
+
+    /**
+     * Hata mesajı görünsün diye doğrudan yorum bölümüne döner.
+     */
+    protected function getRedirectUrl(): string
+    {
+        return url()->previous().'#yorumlar';
+    }
 }

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::review
- * @see app/Http/Controllers/Admin/CommentManagementController.php:51
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:57
  * @route '/admin/comment-moderation/{attempt}/review'
  */
 export const review = (args: { attempt: number | { id: number } } | [attempt: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ review.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::review
- * @see app/Http/Controllers/Admin/CommentManagementController.php:51
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:57
  * @route '/admin/comment-moderation/{attempt}/review'
  */
 review.url = (args: { attempt: number | { id: number } } | [attempt: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -49,7 +49,7 @@ review.url = (args: { attempt: number | { id: number } } | [attempt: number | { 
 
 /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::review
- * @see app/Http/Controllers/Admin/CommentManagementController.php:51
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:57
  * @route '/admin/comment-moderation/{attempt}/review'
  */
 review.post = (args: { attempt: number | { id: number } } | [attempt: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -59,7 +59,7 @@ review.post = (args: { attempt: number | { id: number } } | [attempt: number | {
 
     /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::review
- * @see app/Http/Controllers/Admin/CommentManagementController.php:51
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:57
  * @route '/admin/comment-moderation/{attempt}/review'
  */
     const reviewForm = (args: { attempt: number | { id: number } } | [attempt: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -69,7 +69,7 @@ review.post = (args: { attempt: number | { id: number } } | [attempt: number | {
 
             /**
 * @see \App\Http\Controllers\Admin\CommentManagementController::review
- * @see app/Http/Controllers/Admin/CommentManagementController.php:51
+ * @see app/Http/Controllers/Admin/CommentManagementController.php:57
  * @route '/admin/comment-moderation/{attempt}/review'
  */
         reviewForm.post = (args: { attempt: number | { id: number } } | [attempt: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

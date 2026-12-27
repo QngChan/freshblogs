@@ -6,10 +6,10 @@ Bu dosya, Codex/agent oturumları arasında kalıcı devir-teslim notudur. Her �
 
 - Ürün adı: Fresh Blogs.
 - Konu: teknoloji, tasarım ve üretkenlik odaklı; Reddit benzeri blog akışı.
-- Görsel kimlik: Apple esintili, içerik öncelikli, minimalist feed; landing ve auth ekranlarında hafif CSS 3D/GSAP katmanları.
-- Backend: Laravel 13, PHP 8.5, MySQL.
+- Görsel kimlik: yeşil (`--fb-primary`), koyu yeşil (`--fb-secondary`), sarı vurgu (`--fb-signal`); içerik öncelikli sade akış, ASCII maskot Fidan.
+- Backend: Laravel 13, PHP 8.4+, varsayılan yerel SQLite (isteğe bağlı yerel MySQL). Docker, Vercel ve Supabase kullanılmaz.
 - Görünür sayfalar: Blade + Tailwind CSS 4 + Vite.
-- React/TypeScript: yalnızca izole tarayıcı etkileşimlerinde kullanılabilir.
+- React ve Inertia kurulu değil; tarayıcı etkileşimleri `resources/js/features` altında düz JavaScript.
 - Ürün dili: Türkçe.
 
 ## Kalıcı kurallar
@@ -290,3 +290,61 @@ php artisan schedule:work
 - `Caddyfile` eklendi: yalnızca `/app/public` web kökü olarak sunuluyor ve tüm Laravel route'ları `public/index.php` üzerinden çalışıyor.
 - `.dockerignore` eklendi; `.env`, local dependency klasörleri ve test dosyaları image'a alınmıyor.
 - Vercel deployment ortamında `APP_KEY`, database bağlantısı, `APP_URL`, Giphy ve VAPID gibi gerekli environment variable'lar ayrıca tanımlanmalı. Kalıcı veritabanı ve dosya depolama external service olmalı.
+
+## 2026-12-24 — Supabase aktarımı ve animasyon teşhisi
+
+- Supabase projesi `freshblogs` (`esktnpmotawuidqquyor`) kontrol edildi; `public` şemasında henüz tablo yok.
+- MySQL DDL, PostgreSQL uyumlu olarak yerelde deterministik biçimde üretildi ve `.tmp-supabase-schema.sql` içinde hazırlandı; ancak Supabase SQL Editor eski sorgu metnini çalıştırmaya devam ettiği için henüz uzak veritabanında çalıştırılmadı.
+- Güvenlik gereği doğrulanmamış veya eski SQL tekrar çalıştırılmadı. Uzak aktarım için Supabase Connect ekranından alınan PostgreSQL bağlantı bilgileri veya çalışan bir Supabase bağlantı aracı gerekiyor.
+- Vercel container imajına `pdo_pgsql` ve `pgsql` PHP uzantıları eklendi; Laravel artık Supabase PostgreSQL bağlantısını çalıştırabilecek.
+- Vercel projesinde şu an Supabase entegrasyonu/DB environment variable'ları görünmüyor; `DB_CONNECTION=pgsql`, `DB_HOST`, `DB_PORT=5432`, `DB_DATABASE=postgres`, `DB_USERNAME`, `DB_PASSWORD`, `DB_SSLMODE=require` ve `APP_KEY` gibi değerler Vercel Production ortamına eklenmeden backend uzak veritabanına bağlanamaz.
+- Vercel'in frontend animasyonlarını otomatik olarak düzeltmeyeceği not edildi. Üretimde asset yüklenmesi ve JavaScript hataları ayrıca doğrulanmalı; `prefers-reduced-motion` veya init hatası varsa kodda düzeltilmeli.
+
+### Mevcut durum ve sonraki adım
+
+1. Supabase Connect üzerinden PostgreSQL bağlantı bilgileri alınacak; şema ve veri güvenli biçimde aktarılacak.
+2. Vercel Production environment değişkenleri eklenecek ve yeni deployment başlatılacak.
+3. `https://freshblogs.vercel.app/` üzerinde asset/animation smoke testi yapılacak; gerekirse animasyon başlangıç kodu düzeltilecek.
+
+## 2026-12-24 — Üretim 500 doğrulaması
+
+- `https://freshblogs.vercel.app/` PowerShell üzerinden kontrol edildi; yanıt `HTTP 500` ve Fresh Blogs hata sayfası.
+- Bu nedenle production'da animasyon/asset incelemesine geçmeden önce Laravel'in Supabase veritabanına bağlanması gerekiyor; sayfa render aşamasında hata alıyor.
+- Supabase Connect ekranı yalnızca `postgresql://postgres:[YOUR-DATABASE-PASSWORD]@db.esktnpmotawuidqquyor.supabase.co:5432/postgres` yer tutucusunu gösteriyor. Database parolası olmadan yerel MySQL verisini uzak PostgreSQL'e güvenli biçimde aktarmak mümkün değil.
+- Yerel makinede `psql`, `pg_dump` ve `pdo_pgsql` bulunmadı; PHP'de yalnızca `pdo_mysql` mevcut. Docker CLI da kurulu değil.
+- `.tmp-supabase-schema.sql` 14.512 baytlık PostgreSQL uyumlu şema olarak hazır; uzak SQL Editor'a henüz uygulanmadı.
+
+### Bloker ve devam koşulu
+
+- Kullanıcıdan Supabase database parolası alınmalı veya kullanıcı Supabase'te parolayı resetleyip geçici parolayı sağlamalı. Parola GitHub'a, `.env` dosyasına veya sohbete kalıcı olarak yazılmamalı.
+- Parola alındığında: PostgreSQL istemcisi/uygun aktarım yöntemiyle şema + yerel veri aktarılacak, Vercel Production env değerleri ayarlanacak, deployment yeniden tetiklenecek ve ardından animasyon smoke testi yapılacak.
+
+## 2026-12-27 — Yönerge denetimi, tam test ve yerel kurulum
+
+**Bu bölüm önceki Vercel/Supabase/Docker notlarını geçersiz kılar.**
+
+- Docker, Caddy, Vercel, pnpm kilidi, Supabase şeması ve `laravel/sail` kaldırıldı. `.env` Git takibinden çıkarıldı (geçmişte hâlâ var; Giphy anahtarı yenilenmeli).
+- Tek komut: `composer setup` (`app:setup`, `webpush:keys`). Çalıştırma: `composer dev` (sunucu, kuyruk, zamanlayıcı, Vite).
+- Klasörler: sayfa JS'leri `resources/js/features`, tasarım notları `docs/tasarim`, bu dosya `docs/`.
+- Düzeltilen kritik hatalar: kayıt 500 veriyordu, tarayıcıdan yazı oluşturulamıyordu, 2FA tamamlanamıyordu, Windows'ta push anahtarı/şifrelemesi çalışmıyordu (`resources/openssl/openssl.cnf`), rate limit sayaçları ortaktı.
+- Temel projeyle eşitlenen özellikler `PROJE-SURECI.md` bölüm 4'te, ek özellikler bölüm 5'te.
+- Yeni throttle kuralları üçüncü parametre olarak benzersiz ad ister: `throttle:10,1,ad`.
+- Testler: 150 geçti (o tur). Push gerçek Chrome'da uçtan uca doğrulandı.
+
+### Açık konular
+
+- `vendor/bin/phpstan analyse` 135 bulgu veriyor (çoğu generic tip bilgisi); `composer test` ve CI bu yüzden kırmızı olur.
+- React başlangıç dosyaları (87 dosya: `resources/js` altındaki `app.tsx`, `pages`, `components`, `layouts`, `hooks`, `lib`, `types`; `app.blade.php`, `HandleInertiaRequests`, `components.json`) silindi. Bağlı 28 npm paketi ve `inertiajs/inertia-laravel` kaldırıldı.
+
+## 2026-12-27 — Yeni renkler, ASCII maskot ve şablon görünümünün temizlenmesi
+
+**Bu bölüm önceki mint/siyah-beyaz, marquee ve sinyal paneli notlarını geçersiz kılar.**
+
+- Palet `resources/css/app.css` içinde `--fb-*` değişkenleriyle tanımlı; koyu tema aynı adları ezer. Yazı tipi Schibsted Grotesk.
+- Maskot: `<x-mascot>` bileşeni ve `resources/js/features/mascot.js`. İfadeler: idle, smile, hush (iki göz kapalı), peek (tek göz açık), sad. Ana sayfa, giriş ekranları ve hata sayfalarında kullanılır.
+- İkonlar `<x-icon name="...">` (Lucide yolları). Unicode ok ve sembol kullanılmaz.
+- Kaldırılanlar: başlık üstü etiketler, bölüm ve menü numaraları, koordinatlar, kayan kapak şeridi, sert gölgeler, slogan metinleri, kullanılmayan yaklaşık 2100 satır CSS.
+- `impeccable` skill'i `.claude/skills/impeccable` altında (Git dışında). Tarama: `npx impeccable detect http://localhost:8000`. Son sonuç: 32 sayfa, iki tema, 0 slop bulgusu; tek kalite notu yönetim özetindeki bilinçli hizalama.
+- Doğrulama: 151 test, 38 tarayıcı animasyon/maskot kontrolü, 390/768/1024 px genişlikte taşma yok, Pint, TypeScript ve build başarılı.
+- Hareket tercihi: `layouts/partials/preferences.blade.php` `<html>` üzerine `less-motion` (cihaz az hareket istiyor) veya `no-motion` (kullanıcı kapattı) sınıfı koyar. `less-motion` yalnızca kayma ve yakınlaşmayı durdurur; maskot, solma ve renk geçişleri çalışır. Görünüm ayarlarında "Hepsi açık" cihaz ayarını ezer. CSS ve JS'te `prefers-reduced-motion` doğrudan kullanılmaz, bu sınıflara bakılır.
+- Örnek hesaplar `UserSeeder` içinde; eski veritabanında parolalar `php artisan db:seed --class=UserSeeder` ile eşitlenir.

@@ -11,10 +11,19 @@ use Illuminate\View\View;
 
 class ModerationController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $status = $request->string('status')->toString();
+        abort_unless(in_array($status, ['', 'open', 'reviewed', 'resolved', 'dismissed'], true), 404);
+
         return view('admin.moderation.index', [
-            'reports' => CommentReport::query()->with(['comment.post', 'comment.user', 'user'])->latest()->paginate(12),
+            'reports' => CommentReport::query()
+                ->with(['comment.post', 'comment.user', 'user', 'reviewer'])
+                ->when($status !== '', fn ($query) => $query->where('status', $status))
+                ->latest()
+                ->paginate(12)
+                ->withQueryString(),
+            'status' => $status,
         ]);
     }
 
@@ -25,7 +34,12 @@ class ModerationController extends Controller
             'comment_status' => ['required', 'in:visible,hidden'],
         ]);
 
-        $report->update(['status' => $validated['status']]);
+        $isReviewed = $validated['status'] !== 'open';
+        $report->update([
+            'status' => $validated['status'],
+            'reviewed_by' => $isReviewed ? $request->user()->id : null,
+            'reviewed_at' => $isReviewed ? now() : null,
+        ]);
         $report->comment()->update(['status' => $validated['comment_status']]);
         ActivityLog::record($request->user(), 'moderation.updated', 'Moderasyon raporu güncellendi.', $report, $validated, $request->ip());
 

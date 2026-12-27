@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::index
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:13
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:14
  * @route '/admin/logs'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::index
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:13
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:14
  * @route '/admin/logs'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::index
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:13
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:14
  * @route '/admin/logs'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::index
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:13
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:14
  * @route '/admin/logs'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::index
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:13
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:14
  * @route '/admin/logs'
  */
     const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::index
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:13
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:14
  * @route '/admin/logs'
  */
         indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::index
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:13
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:14
  * @route '/admin/logs'
  */
         indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     index.form = indexForm
 /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::show
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:32
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:34
  * @route '/admin/logs/{log}'
  */
 export const show = (args: { log: number | { id: number } } | [log: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -94,7 +94,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::show
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:32
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:34
  * @route '/admin/logs/{log}'
  */
 show.url = (args: { log: number | { id: number } } | [log: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -127,7 +127,7 @@ show.url = (args: { log: number | { id: number } } | [log: number | { id: number
 
 /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::show
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:32
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:34
  * @route '/admin/logs/{log}'
  */
 show.get = (args: { log: number | { id: number } } | [log: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -136,7 +136,7 @@ show.get = (args: { log: number | { id: number } } | [log: number | { id: number
 })
 /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::show
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:32
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:34
  * @route '/admin/logs/{log}'
  */
 show.head = (args: { log: number | { id: number } } | [log: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -146,7 +146,7 @@ show.head = (args: { log: number | { id: number } } | [log: number | { id: numbe
 
     /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::show
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:32
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:34
  * @route '/admin/logs/{log}'
  */
     const showForm = (args: { log: number | { id: number } } | [log: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -156,7 +156,7 @@ show.head = (args: { log: number | { id: number } } | [log: number | { id: numbe
 
             /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::show
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:32
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:34
  * @route '/admin/logs/{log}'
  */
         showForm.get = (args: { log: number | { id: number } } | [log: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -165,7 +165,7 @@ show.head = (args: { log: number | { id: number } } | [log: number | { id: numbe
         })
             /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::show
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:32
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:34
  * @route '/admin/logs/{log}'
  */
         showForm.head = (args: { log: number | { id: number } } | [log: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -181,7 +181,7 @@ show.head = (args: { log: number | { id: number } } | [log: number | { id: numbe
     show.form = showForm
 /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::resolve
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:37
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:39
  * @route '/admin/logs/{log}/resolve'
  */
 export const resolve = (args: { log: number | { id: number } } | [log: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -196,7 +196,7 @@ resolve.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::resolve
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:37
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:39
  * @route '/admin/logs/{log}/resolve'
  */
 resolve.url = (args: { log: number | { id: number } } | [log: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -229,7 +229,7 @@ resolve.url = (args: { log: number | { id: number } } | [log: number | { id: num
 
 /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::resolve
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:37
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:39
  * @route '/admin/logs/{log}/resolve'
  */
 resolve.post = (args: { log: number | { id: number } } | [log: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -239,7 +239,7 @@ resolve.post = (args: { log: number | { id: number } } | [log: number | { id: nu
 
     /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::resolve
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:37
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:39
  * @route '/admin/logs/{log}/resolve'
  */
     const resolveForm = (args: { log: number | { id: number } } | [log: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -249,7 +249,7 @@ resolve.post = (args: { log: number | { id: number } } | [log: number | { id: nu
 
             /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::resolve
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:37
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:39
  * @route '/admin/logs/{log}/resolve'
  */
         resolveForm.post = (args: { log: number | { id: number } } | [log: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -260,7 +260,7 @@ resolve.post = (args: { log: number | { id: number } } | [log: number | { id: nu
     resolve.form = resolveForm
 /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::reopen
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:44
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:46
  * @route '/admin/logs/{log}/reopen'
  */
 export const reopen = (args: { log: number | { id: number } } | [log: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -275,7 +275,7 @@ reopen.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::reopen
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:44
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:46
  * @route '/admin/logs/{log}/reopen'
  */
 reopen.url = (args: { log: number | { id: number } } | [log: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -308,7 +308,7 @@ reopen.url = (args: { log: number | { id: number } } | [log: number | { id: numb
 
 /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::reopen
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:44
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:46
  * @route '/admin/logs/{log}/reopen'
  */
 reopen.post = (args: { log: number | { id: number } } | [log: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -318,7 +318,7 @@ reopen.post = (args: { log: number | { id: number } } | [log: number | { id: num
 
     /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::reopen
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:44
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:46
  * @route '/admin/logs/{log}/reopen'
  */
     const reopenForm = (args: { log: number | { id: number } } | [log: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -328,7 +328,7 @@ reopen.post = (args: { log: number | { id: number } } | [log: number | { id: num
 
             /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::reopen
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:44
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:46
  * @route '/admin/logs/{log}/reopen'
  */
         reopenForm.post = (args: { log: number | { id: number } } | [log: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -339,7 +339,7 @@ reopen.post = (args: { log: number | { id: number } } | [log: number | { id: num
     reopen.form = reopenForm
 /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::destroy
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:51
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:53
  * @route '/admin/logs/{log}'
  */
 export const destroy = (args: { log: number | { id: number } } | [log: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -354,7 +354,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::destroy
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:51
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:53
  * @route '/admin/logs/{log}'
  */
 destroy.url = (args: { log: number | { id: number } } | [log: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -387,7 +387,7 @@ destroy.url = (args: { log: number | { id: number } } | [log: number | { id: num
 
 /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::destroy
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:51
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:53
  * @route '/admin/logs/{log}'
  */
 destroy.delete = (args: { log: number | { id: number } } | [log: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -397,7 +397,7 @@ destroy.delete = (args: { log: number | { id: number } } | [log: number | { id: 
 
     /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::destroy
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:51
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:53
  * @route '/admin/logs/{log}'
  */
     const destroyForm = (args: { log: number | { id: number } } | [log: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -412,7 +412,7 @@ destroy.delete = (args: { log: number | { id: number } } | [log: number | { id: 
 
             /**
 * @see \App\Http\Controllers\Admin\ExceptionLogController::destroy
- * @see app/Http/Controllers/Admin/ExceptionLogController.php:51
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:53
  * @route '/admin/logs/{log}'
  */
         destroyForm.delete = (args: { log: number | { id: number } } | [log: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -426,6 +426,71 @@ destroy.delete = (args: { log: number | { id: number } } | [log: number | { id: 
         })
     
     destroy.form = destroyForm
-const ExceptionLogController = { index, show, resolve, reopen, destroy }
+/**
+* @see \App\Http\Controllers\Admin\ExceptionLogController::destroyResolved
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:60
+ * @route '/admin/logs'
+ */
+export const destroyResolved = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+    url: destroyResolved.url(options),
+    method: 'delete',
+})
+
+destroyResolved.definition = {
+    methods: ["delete"],
+    url: '/admin/logs',
+} satisfies RouteDefinition<["delete"]>
+
+/**
+* @see \App\Http\Controllers\Admin\ExceptionLogController::destroyResolved
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:60
+ * @route '/admin/logs'
+ */
+destroyResolved.url = (options?: RouteQueryOptions) => {
+    return destroyResolved.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Admin\ExceptionLogController::destroyResolved
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:60
+ * @route '/admin/logs'
+ */
+destroyResolved.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
+    url: destroyResolved.url(options),
+    method: 'delete',
+})
+
+    /**
+* @see \App\Http\Controllers\Admin\ExceptionLogController::destroyResolved
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:60
+ * @route '/admin/logs'
+ */
+    const destroyResolvedForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: destroyResolved.url({
+                    [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                        _method: 'DELETE',
+                        ...(options?.query ?? options?.mergeQuery ?? {}),
+                    }
+                }),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\Admin\ExceptionLogController::destroyResolved
+ * @see app/Http/Controllers/Admin/ExceptionLogController.php:60
+ * @route '/admin/logs'
+ */
+        destroyResolvedForm.delete = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: destroyResolved.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'DELETE',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'post',
+        })
+    
+    destroyResolved.form = destroyResolvedForm
+const ExceptionLogController = { index, show, resolve, reopen, destroy, destroyResolved }
 
 export default ExceptionLogController

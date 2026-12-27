@@ -23,22 +23,11 @@ class SendScheduledPushNotifications extends Command
             return self::SUCCESS;
         }
 
-        Announcement::query()
-            ->where('push_enabled', true)
-            ->whereNull('push_sent_at')
-            ->whereNotNull('published_at')
-            ->where(function ($query): void {
-                $query->whereNull('starts_at')->orWhere('starts_at', '<=', now());
-            })
-            ->where(function ($query): void {
-                $query->whereNull('ends_at')->orWhere('ends_at', '>', now());
-            })
-            ->each(function (Announcement $announcement) use ($webPush): void {
-                if ($webPush->sendAnnouncement($announcement)) {
-                    $announcement->forceFill(['push_sent_at' => now()])->save();
-                    $this->info("Gönderildi: {$announcement->title}");
-                }
-            });
+        foreach (Announcement::query()->pushDue()->get() as $announcement) {
+            if ($webPush->sendAnnouncement($announcement)) {
+                $this->info("Gönderildi: {$announcement->title} ({$announcement->push_success_count} cihaz, {$announcement->push_failure_count} hata)");
+            }
+        }
 
         return self::SUCCESS;
     }

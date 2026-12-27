@@ -12,8 +12,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
-use RuntimeException;
 
 /**
  * Creates a sizable Turkish demo dataset without changing the normal seed flow.
@@ -53,14 +51,7 @@ class DemoDataSeeder extends Seeder
     /** @return Collection<int, User> */
     private function createUsers(int $count): Collection
     {
-        $seedPassword = env('FRESHBLOGS_DEMO_PASSWORD') ?: env('FRESHBLOGS_SEED_PASSWORD');
-        $seedPassword ??= app()->environment('testing') ? Str::random(32) : null;
-
-        if (blank($seedPassword)) {
-            throw new RuntimeException('FRESHBLOGS_DEMO_PASSWORD veya FRESHBLOGS_SEED_PASSWORD .env içinde tanımlanmalıdır.');
-        }
-
-        $password = Hash::make($seedPassword);
+        $password = Hash::make(config('freshblogs.demo_password'));
         $users = collect();
 
         for ($index = 1; $index <= $count; $index++) {
@@ -82,11 +73,11 @@ class DemoDataSeeder extends Seeder
     private function createCategories(): Collection
     {
         $definitions = [
-            ['name' => 'Teknoloji', 'slug' => 'demo-teknoloji'],
-            ['name' => 'Tasarım', 'slug' => 'demo-tasarim'],
-            ['name' => 'Üretkenlik', 'slug' => 'demo-uretkenlik'],
+            ['name' => 'Teknoloji', 'slug' => 'teknoloji'],
+            ['name' => 'Tasarım', 'slug' => 'tasarim'],
+            ['name' => 'Üretkenlik', 'slug' => 'uretkenlik'],
             ['name' => 'Yapay Zeka', 'slug' => 'demo-yapay-zeka'],
-            ['name' => 'Kariyer', 'slug' => 'demo-kariyer'],
+            ['name' => 'Kariyer', 'slug' => 'kariyer'],
             ['name' => 'Girişimcilik', 'slug' => 'demo-girisimcilik'],
             ['name' => 'Dijital Kültür', 'slug' => 'demo-dijital-kultur'],
             ['name' => 'Veri', 'slug' => 'demo-veri'],
@@ -94,7 +85,7 @@ class DemoDataSeeder extends Seeder
             ['name' => 'Öğrenme', 'slug' => 'demo-ogrenme'],
         ];
 
-        return new Collection(collect($definitions)->map(fn (array $definition): Category => Category::query()->updateOrCreate(
+        return new Collection(collect($definitions)->map(fn (array $definition): Category => Category::query()->firstOrCreate(
             ['slug' => $definition['slug']],
             ['name' => $definition['name'], 'description' => $definition['name'].' üzerine Fresh Blogs demo yazıları.'],
         ))->all());
@@ -112,14 +103,14 @@ class DemoDataSeeder extends Seeder
         for ($index = 1; $index <= $count; $index++) {
             $topic = $topics[($index - 1) % count($topics)];
             $sequence = str_pad((string) $index, 4, '0', STR_PAD_LEFT);
-            $title = $topic['title'].' — '.$topic['angle'].' #'.$sequence;
+            $title = $topic['title'].': '.$topic['angle'].' #'.$sequence;
             $views = random_int(50, 1800) + ($index <= max(1, (int) ($count * 0.1)) ? random_int(5000, 25000) : 0);
             $post = Post::query()->create([
                 'user_id' => $userIds[($index - 1) % count($userIds)],
                 'title' => $title,
                 'slug' => 'demo-post-'.$sequence,
                 'excerpt' => $topic['excerpt'],
-                'body' => $topic['body'].'\n\n'.$this->closingParagraph($topic['angle']),
+                'body' => $topic['body']."\n\n".$this->closingParagraph($topic['angle']),
                 'status' => 'published',
                 'published_at' => now()->subDays(random_int(1, 365)),
                 'read_time_minutes' => random_int(4, 14),
@@ -252,14 +243,14 @@ class DemoDataSeeder extends Seeder
     private function contentCatalog(): array
     {
         return [
-            ['title' => 'Daha sakin bir dijital çalışma masası', 'angle' => 'odaklanmayı artıran küçük adımlar', 'excerpt' => 'Bildirimleri azaltmak, dosyaları sadeleştirmek ve güne tek bir niyetle başlamak için uygulanabilir bir yöntem.', 'body' => 'Dijital çalışma alanı büyüdükçe verim artmıyor; çoğu zaman yalnızca karar sayısı artıyor. İyi bir masaüstü, hangi uygulamayı açacağınızı düşündürmek yerine doğrudan işe başlamanızı sağlar.\n\nİlk adım, gün içinde gerçekten kullandığınız araçları görünür bırakmak. Geri kalan uygulamaları silmek zorunda değilsiniz; onları ana ekrandan uzaklaştırmak bile zihinsel gürültüyü azaltır.'],
-            ['title' => 'Yapay zekâ ile araştırma yaparken kaynak disiplini', 'angle' => 'hız ile doğruluğu aynı anda korumak', 'excerpt' => 'Yapay zekâ araçlarının araştırma sürecini hızlandırdığı bir dönemde kaynak kontrolünü kaybetmemek için pratik bir kontrol listesi.', 'body' => 'Yapay zekâ iyi bir araştırma asistanı olabilir ama kaynak değildir. Bir iddia, tarih veya sayı önemliyse ilk cevabı son cevap kabul etmemek gerekir. Önce iddiayı küçük parçalara ayırın, sonra her parçayı bağımsız bir kaynaktan doğrulayın.\n\nBu yaklaşım yalnızca hatayı azaltmaz; aynı zamanda okuduğunuz konuyu daha iyi anlamanızı sağlar. Araçtan aldığınız özetin yerine kendi notunuzu üretmek, araştırmayı pasif bir kopyalama işinden çıkarır.'],
-            ['title' => 'Küçük ekiplerde tasarım kararlarını görünür kılmak', 'angle' => 'toplantı sayısını azaltan tasarım notları', 'excerpt' => 'Bir tasarım kararının neden alındığını kaydetmek, ekibin aynı tartışmaya tekrar tekrar dönmesini engeller.', 'body' => 'Tasarım dosyası tek başına kararın tamamını anlatmaz. Bir bileşenin neden o şekilde yapıldığını, hangi alternatiflerin elendiğini ve kararın hangi varsayıma dayandığını da saklamak gerekir.\n\nKısa karar notları burada güçlü bir araçtır. Her notun bir başlığı, bağlamı, seçilen çözümü ve ileride değişebilecek varsayımları olursa yeni ekip üyeleri projeye daha hızlı katılır.'],
-            ['title' => 'Kişisel bilgi yönetiminde arama yerine bağlantı kurmak', 'angle' => 'notları yaşayan bir sisteme dönüştürmek', 'excerpt' => 'Notları yalnızca saklamak yerine birbirine bağlamak, uzun vadede daha iyi düşünme ve hatırlama alışkanlığı oluşturur.', 'body' => 'Çok sayıda not biriktirmek bilgi yönetimi değildir. Asıl değer, yeni bir fikirle eski bir gözlem arasında bağlantı kurabildiğinizde ortaya çıkar. Bu yüzden her notun tek başına mükemmel olmasına değil, başka notlara açılan bir kapı olmasına odaklanın.\n\nHaftada bir kez eski notlara dönüp üç yeni bağlantı aramak bile sistemi canlı tutmaya yeter.'],
-            ['title' => 'Veri görselleştirmede doğru soruyu seçmek', 'angle' => 'güzel grafiklerden önce anlamlı karşılaştırmalar', 'excerpt' => 'Bir grafiğin estetik olması yetmez; izleyicinin hangi karşılaştırmayı yapmasını istediğini de açıkça söylemelidir.', 'body' => 'Veri görselleştirmeye grafik türü seçerek başlamak sık yapılan bir hatadır. Önce soruyu yazmak, sonra karşılaştırılacak değişkenleri ve zaman aralığını belirlemek gerekir.\n\nİyi bir grafik, verinin tamamını göstermeye çalışmaz. Kararı etkileyecek sinyali öne çıkarır, gürültüyü azaltır ve okurun bir sonraki sorusunu kolaylaştırır.'],
-            ['title' => 'Yeni bir teknoloji öğrenirken proje seçme rehberi', 'angle' => 'tutorial tüketmekten üretmeye geçmek', 'excerpt' => 'Bir teknoloji hakkında daha çok video izlemek yerine küçük ama tamamlanabilir bir proje seçmek öğrenmeyi hızlandırır.', 'body' => 'Öğrenme planlarının çoğu konu listeleriyle başlar ve hiçbir zaman bitmeyen bir hazırlığa dönüşür. Bunun yerine sonucu görülebilen küçük bir proje seçin. Proje, tek bir problemi çözmeli ve bir hafta içinde ilk sürümüne ulaşabilmeli.\n\nİlk sürümün eksik olması başarısızlık değil, geri bildirim üretmesidir. Her turda yalnızca bir beceriyi geliştirmek ilerlemeyi ölçülebilir hale getirir.'],
-            ['title' => 'Uzaktan çalışmada görünür iletişim kurmak', 'angle' => 'daha fazla toplantı yerine daha iyi bağlam', 'excerpt' => 'Uzaktan ekiplerde iletişim eksikliğini toplantı sayısını artırarak değil, kararları ve beklentileri görünür kılarak çözmek mümkün.', 'body' => 'Uzaktan çalışmanın en zor tarafı işin kendisi değil, bağlamın kaybolmasıdır. Bir görevin neden önemli olduğu, ne zaman tamamlanacağı ve kimin karar vereceği açık değilse en iyi araçlar bile işe yaramaz.\n\nKısa durum notları, yazılı kararlar ve net teslim tanımları ekipte güven oluşturur. İyi yazılmış bir mesaj çoğu zaman yarım saatlik bir toplantının yerini alabilir.'],
-            ['title' => 'Açık kaynak projeye ilk katkıyı yapmak', 'angle' => 'çekingenliği azaltan küçük katkılar', 'excerpt' => 'Açık kaynak dünyasına girmek için büyük bir özellik yazmanız gerekmez; iyi bir dokümantasyon düzeltmesi de değerli bir başlangıçtır.', 'body' => 'Açık kaynak katkısı yalnızca kod yazmak değildir. Kurulum adımlarını düzeltmek, hatayı yeniden üretmek, örnek eklemek veya bir kullanıcı sorusunu yanıtlamak projenin kalitesini artırır.\n\nİlk katkıyı seçerken aktif, yönergeleri anlaşılır ve küçük sorunları etiketlenmiş bir depo tercih edin. Küçük bir katkıyı tamamlamak, daha büyük görevler için gerekli güveni kazandırır.'],
+            ['title' => 'Daha sakin bir dijital çalışma masası', 'angle' => 'odaklanmayı artıran küçük adımlar', 'excerpt' => 'Bildirimleri azaltmak, dosyaları sadeleştirmek ve güne tek bir niyetle başlamak için uygulanabilir bir yöntem.', 'body' => 'Dijital çalışma alanı büyüdükçe verim artmıyor; çoğu zaman yalnızca karar sayısı artıyor. İyi bir masaüstü, hangi uygulamayı açacağınızı düşündürmek yerine doğrudan işe başlamanızı sağlar.'."\n\n".'İlk adım, gün içinde gerçekten kullandığınız araçları görünür bırakmak. Geri kalan uygulamaları silmek zorunda değilsiniz; onları ana ekrandan uzaklaştırmak bile zihinsel gürültüyü azaltır.'],
+            ['title' => 'Yapay zekâ ile araştırma yaparken kaynak disiplini', 'angle' => 'hız ile doğruluğu aynı anda korumak', 'excerpt' => 'Yapay zekâ araçlarının araştırma sürecini hızlandırdığı bir dönemde kaynak kontrolünü kaybetmemek için pratik bir kontrol listesi.', 'body' => 'Yapay zekâ iyi bir araştırma asistanı olabilir ama kaynak değildir. Bir iddia, tarih veya sayı önemliyse ilk cevabı son cevap kabul etmemek gerekir. Önce iddiayı küçük parçalara ayırın, sonra her parçayı bağımsız bir kaynaktan doğrulayın.'."\n\n".'Bu yaklaşım yalnızca hatayı azaltmaz; aynı zamanda okuduğunuz konuyu daha iyi anlamanızı sağlar. Araçtan aldığınız özetin yerine kendi notunuzu üretmek, araştırmayı pasif bir kopyalama işinden çıkarır.'],
+            ['title' => 'Küçük ekiplerde tasarım kararlarını görünür kılmak', 'angle' => 'toplantı sayısını azaltan tasarım notları', 'excerpt' => 'Bir tasarım kararının neden alındığını kaydetmek, ekibin aynı tartışmaya tekrar tekrar dönmesini engeller.', 'body' => 'Tasarım dosyası tek başına kararın tamamını anlatmaz. Bir bileşenin neden o şekilde yapıldığını, hangi alternatiflerin elendiğini ve kararın hangi varsayıma dayandığını da saklamak gerekir.'."\n\n".'Kısa karar notları burada güçlü bir araçtır. Her notun bir başlığı, bağlamı, seçilen çözümü ve ileride değişebilecek varsayımları olursa yeni ekip üyeleri projeye daha hızlı katılır.'],
+            ['title' => 'Kişisel bilgi yönetiminde arama yerine bağlantı kurmak', 'angle' => 'notları yaşayan bir sisteme dönüştürmek', 'excerpt' => 'Notları yalnızca saklamak yerine birbirine bağlamak, uzun vadede daha iyi düşünme ve hatırlama alışkanlığı oluşturur.', 'body' => 'Çok sayıda not biriktirmek bilgi yönetimi değildir. Asıl değer, yeni bir fikirle eski bir gözlem arasında bağlantı kurabildiğinizde ortaya çıkar. Bu yüzden her notun tek başına mükemmel olmasına değil, başka notlara açılan bir kapı olmasına odaklanın.'."\n\n".'Haftada bir kez eski notlara dönüp üç yeni bağlantı aramak bile sistemi canlı tutmaya yeter.'],
+            ['title' => 'Veri görselleştirmede doğru soruyu seçmek', 'angle' => 'güzel grafiklerden önce anlamlı karşılaştırmalar', 'excerpt' => 'Bir grafiğin estetik olması yetmez; izleyicinin hangi karşılaştırmayı yapmasını istediğini de açıkça söylemelidir.', 'body' => 'Veri görselleştirmeye grafik türü seçerek başlamak sık yapılan bir hatadır. Önce soruyu yazmak, sonra karşılaştırılacak değişkenleri ve zaman aralığını belirlemek gerekir.'."\n\n".'İyi bir grafik, verinin tamamını göstermeye çalışmaz. Kararı etkileyecek sinyali öne çıkarır, gürültüyü azaltır ve okurun bir sonraki sorusunu kolaylaştırır.'],
+            ['title' => 'Yeni bir teknoloji öğrenirken proje seçme rehberi', 'angle' => 'tutorial tüketmekten üretmeye geçmek', 'excerpt' => 'Bir teknoloji hakkında daha çok video izlemek yerine küçük ama tamamlanabilir bir proje seçmek öğrenmeyi hızlandırır.', 'body' => 'Öğrenme planlarının çoğu konu listeleriyle başlar ve hiçbir zaman bitmeyen bir hazırlığa dönüşür. Bunun yerine sonucu görülebilen küçük bir proje seçin. Proje, tek bir problemi çözmeli ve bir hafta içinde ilk sürümüne ulaşabilmeli.'."\n\n".'İlk sürümün eksik olması başarısızlık değil, geri bildirim üretmesidir. Her turda yalnızca bir beceriyi geliştirmek ilerlemeyi ölçülebilir hale getirir.'],
+            ['title' => 'Uzaktan çalışmada görünür iletişim kurmak', 'angle' => 'daha fazla toplantı yerine daha iyi bağlam', 'excerpt' => 'Uzaktan ekiplerde iletişim eksikliğini toplantı sayısını artırarak değil, kararları ve beklentileri görünür kılarak çözmek mümkün.', 'body' => 'Uzaktan çalışmanın en zor tarafı işin kendisi değil, bağlamın kaybolmasıdır. Bir görevin neden önemli olduğu, ne zaman tamamlanacağı ve kimin karar vereceği açık değilse en iyi araçlar bile işe yaramaz.'."\n\n".'Kısa durum notları, yazılı kararlar ve net teslim tanımları ekipte güven oluşturur. İyi yazılmış bir mesaj çoğu zaman yarım saatlik bir toplantının yerini alabilir.'],
+            ['title' => 'Açık kaynak projeye ilk katkıyı yapmak', 'angle' => 'çekingenliği azaltan küçük katkılar', 'excerpt' => 'Açık kaynak dünyasına girmek için büyük bir özellik yazmanız gerekmez; iyi bir dokümantasyon düzeltmesi de değerli bir başlangıçtır.', 'body' => 'Açık kaynak katkısı yalnızca kod yazmak değildir. Kurulum adımlarını düzeltmek, hatayı yeniden üretmek, örnek eklemek veya bir kullanıcı sorusunu yanıtlamak projenin kalitesini artırır.'."\n\n".'İlk katkıyı seçerken aktif, yönergeleri anlaşılır ve küçük sorunları etiketlenmiş bir depo tercih edin. Küçük bir katkıyı tamamlamak, daha büyük görevler için gerekli güveni kazandırır.'],
         ];
     }
 

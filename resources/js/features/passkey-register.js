@@ -1,5 +1,7 @@
 import { Passkeys } from '@laravel/passkeys';
 
+import { passkeyErrorMessage } from './passkey-errors';
+
 const form = document.querySelector('#passkey-register-form');
 const showFormButton = document.querySelector('#passkey-show-form');
 const supportMessage = document.querySelector('#passkey-support');
@@ -35,7 +37,7 @@ if (form && showFormButton && supportMessage && errorMessage) {
                 await Passkeys.register({ name: nameInput.value.trim() });
                 window.location.reload();
             } catch (error) {
-                errorMessage.textContent = error?.message || 'Passkey eklenemedi.';
+                errorMessage.textContent = passkeyErrorMessage(error);
                 submitButton.disabled = false;
                 submitButton.textContent = 'Passkey ekle';
             }

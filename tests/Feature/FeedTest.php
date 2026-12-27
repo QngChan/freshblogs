@@ -29,7 +29,7 @@ it('creates a published post for the authenticated author', function () {
         'title' => 'Sade tasarım kararları',
         'excerpt' => 'Kısa bir özet.',
         'body' => str_repeat('Bu yazı, tasarım kararlarını sadeleştirmek için pratik bir yaklaşım anlatır. ', 3),
-        'category_id' => $category->id,
+        'category_ids' => [$category->id],
         'status' => 'published',
     ]);
 
@@ -57,7 +57,7 @@ it('stores an uploaded cover image for a post', function () {
         'title' => 'Görsel destekli yazı',
         'excerpt' => 'Kapak görseli olan yazı.',
         'body' => str_repeat('Bu yazı görsel yükleme akışını doğrulamak için hazırlanmıştır. ', 3),
-        'category_id' => $category->id,
+        'category_ids' => [$category->id],
         'status' => 'published',
         'cover_image' => UploadedFile::fake()->create('kapak.gif', 100, 'image/gif'),
     ])->assertRedirect();
@@ -74,4 +74,18 @@ it('loads the next feed page through the infinite feed endpoint', function () {
     $response = $this->get('/feed/load-more?page=2');
 
     $response->assertOk()->assertHeader('X-Has-More', '0')->assertSee('article');
+});
+
+it('ranks trending posts by reactions from the last seven days', function () {
+    $old = Post::factory()->create(['title' => 'Eskiden popüler', 'published_at' => now()->subMonth()]);
+    $fresh = Post::factory()->create(['title' => 'Bu hafta gündem', 'published_at' => now()->subMonths(2)]);
+    User::factory(3)->create()->each(fn (User $user) => $old->reactions()->forceCreate(['user_id' => $user->id, 'reaction' => 'up', 'created_at' => now()->subDays(10)]));
+    $fresh->reactions()->create(['user_id' => User::factory()->create()->id, 'reaction' => 'up']);
+
+    $this->get('/feed?sort=hot')->assertOk()->assertSeeInOrder(['Bu hafta gündem', 'Eskiden popüler']);
+});
+
+it('shows the privacy notice linked from the cookie banner', function () {
+    $this->get('/feed')->assertSee(route('privacy'));
+    $this->get('/kvkk')->assertOk()->assertSee('Aydınlatma metni');
 });

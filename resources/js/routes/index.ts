@@ -369,6 +369,84 @@ about.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 /**
 * @see \Illuminate\Routing\ViewController::__invoke
  * @see vendor/laravel/framework/src/Illuminate/Routing/ViewController.php:32
+ * @route '/kvkk'
+ */
+export const privacy = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: privacy.url(options),
+    method: 'get',
+})
+
+privacy.definition = {
+    methods: ["get","head"],
+    url: '/kvkk',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Illuminate\Routing\ViewController::__invoke
+ * @see vendor/laravel/framework/src/Illuminate/Routing/ViewController.php:32
+ * @route '/kvkk'
+ */
+privacy.url = (options?: RouteQueryOptions) => {
+    return privacy.definition.url + queryParams(options)
+}
+
+/**
+* @see \Illuminate\Routing\ViewController::__invoke
+ * @see vendor/laravel/framework/src/Illuminate/Routing/ViewController.php:32
+ * @route '/kvkk'
+ */
+privacy.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: privacy.url(options),
+    method: 'get',
+})
+/**
+* @see \Illuminate\Routing\ViewController::__invoke
+ * @see vendor/laravel/framework/src/Illuminate/Routing/ViewController.php:32
+ * @route '/kvkk'
+ */
+privacy.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: privacy.url(options),
+    method: 'head',
+})
+
+    /**
+* @see \Illuminate\Routing\ViewController::__invoke
+ * @see vendor/laravel/framework/src/Illuminate/Routing/ViewController.php:32
+ * @route '/kvkk'
+ */
+    const privacyForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: privacy.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \Illuminate\Routing\ViewController::__invoke
+ * @see vendor/laravel/framework/src/Illuminate/Routing/ViewController.php:32
+ * @route '/kvkk'
+ */
+        privacyForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: privacy.url(options),
+            method: 'get',
+        })
+            /**
+* @see \Illuminate\Routing\ViewController::__invoke
+ * @see vendor/laravel/framework/src/Illuminate/Routing/ViewController.php:32
+ * @route '/kvkk'
+ */
+        privacyForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: privacy.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    privacy.form = privacyForm
+/**
+* @see \App\Http\Controllers\MaintenancePageController::__invoke
+ * @see app/Http/Controllers/MaintenancePageController.php:14
  * @route '/maintenance'
  */
 export const maintenance = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -382,8 +460,8 @@ maintenance.definition = {
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \Illuminate\Routing\ViewController::__invoke
- * @see vendor/laravel/framework/src/Illuminate/Routing/ViewController.php:32
+* @see \App\Http\Controllers\MaintenancePageController::__invoke
+ * @see app/Http/Controllers/MaintenancePageController.php:14
  * @route '/maintenance'
  */
 maintenance.url = (options?: RouteQueryOptions) => {
@@ -391,8 +469,8 @@ maintenance.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see \Illuminate\Routing\ViewController::__invoke
- * @see vendor/laravel/framework/src/Illuminate/Routing/ViewController.php:32
+* @see \App\Http\Controllers\MaintenancePageController::__invoke
+ * @see app/Http/Controllers/MaintenancePageController.php:14
  * @route '/maintenance'
  */
 maintenance.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -400,8 +478,8 @@ maintenance.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     method: 'get',
 })
 /**
-* @see \Illuminate\Routing\ViewController::__invoke
- * @see vendor/laravel/framework/src/Illuminate/Routing/ViewController.php:32
+* @see \App\Http\Controllers\MaintenancePageController::__invoke
+ * @see app/Http/Controllers/MaintenancePageController.php:14
  * @route '/maintenance'
  */
 maintenance.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -410,8 +488,8 @@ maintenance.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 })
 
     /**
-* @see \Illuminate\Routing\ViewController::__invoke
- * @see vendor/laravel/framework/src/Illuminate/Routing/ViewController.php:32
+* @see \App\Http\Controllers\MaintenancePageController::__invoke
+ * @see app/Http/Controllers/MaintenancePageController.php:14
  * @route '/maintenance'
  */
     const maintenanceForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -420,8 +498,8 @@ maintenance.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     })
 
             /**
-* @see \Illuminate\Routing\ViewController::__invoke
- * @see vendor/laravel/framework/src/Illuminate/Routing/ViewController.php:32
+* @see \App\Http\Controllers\MaintenancePageController::__invoke
+ * @see app/Http/Controllers/MaintenancePageController.php:14
  * @route '/maintenance'
  */
         maintenanceForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -429,8 +507,8 @@ maintenance.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
             method: 'get',
         })
             /**
-* @see \Illuminate\Routing\ViewController::__invoke
- * @see vendor/laravel/framework/src/Illuminate/Routing/ViewController.php:32
+* @see \App\Http\Controllers\MaintenancePageController::__invoke
+ * @see app/Http/Controllers/MaintenancePageController.php:14
  * @route '/maintenance'
  */
         maintenanceForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -445,8 +523,164 @@ maintenance.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     
     maintenance.form = maintenanceForm
 /**
+* @see \App\Http\Controllers\SeoController::sitemap
+ * @see app/Http/Controllers/SeoController.php:11
+ * @route '/sitemap.xml'
+ */
+export const sitemap = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: sitemap.url(options),
+    method: 'get',
+})
+
+sitemap.definition = {
+    methods: ["get","head"],
+    url: '/sitemap.xml',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\SeoController::sitemap
+ * @see app/Http/Controllers/SeoController.php:11
+ * @route '/sitemap.xml'
+ */
+sitemap.url = (options?: RouteQueryOptions) => {
+    return sitemap.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\SeoController::sitemap
+ * @see app/Http/Controllers/SeoController.php:11
+ * @route '/sitemap.xml'
+ */
+sitemap.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: sitemap.url(options),
+    method: 'get',
+})
+/**
+* @see \App\Http\Controllers\SeoController::sitemap
+ * @see app/Http/Controllers/SeoController.php:11
+ * @route '/sitemap.xml'
+ */
+sitemap.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: sitemap.url(options),
+    method: 'head',
+})
+
+    /**
+* @see \App\Http\Controllers\SeoController::sitemap
+ * @see app/Http/Controllers/SeoController.php:11
+ * @route '/sitemap.xml'
+ */
+    const sitemapForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: sitemap.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\SeoController::sitemap
+ * @see app/Http/Controllers/SeoController.php:11
+ * @route '/sitemap.xml'
+ */
+        sitemapForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: sitemap.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\SeoController::sitemap
+ * @see app/Http/Controllers/SeoController.php:11
+ * @route '/sitemap.xml'
+ */
+        sitemapForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: sitemap.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    sitemap.form = sitemapForm
+/**
+* @see \App\Http\Controllers\SeoController::robots
+ * @see app/Http/Controllers/SeoController.php:19
+ * @route '/robots.txt'
+ */
+export const robots = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: robots.url(options),
+    method: 'get',
+})
+
+robots.definition = {
+    methods: ["get","head"],
+    url: '/robots.txt',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\SeoController::robots
+ * @see app/Http/Controllers/SeoController.php:19
+ * @route '/robots.txt'
+ */
+robots.url = (options?: RouteQueryOptions) => {
+    return robots.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\SeoController::robots
+ * @see app/Http/Controllers/SeoController.php:19
+ * @route '/robots.txt'
+ */
+robots.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: robots.url(options),
+    method: 'get',
+})
+/**
+* @see \App\Http\Controllers\SeoController::robots
+ * @see app/Http/Controllers/SeoController.php:19
+ * @route '/robots.txt'
+ */
+robots.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: robots.url(options),
+    method: 'head',
+})
+
+    /**
+* @see \App\Http\Controllers\SeoController::robots
+ * @see app/Http/Controllers/SeoController.php:19
+ * @route '/robots.txt'
+ */
+    const robotsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: robots.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\SeoController::robots
+ * @see app/Http/Controllers/SeoController.php:19
+ * @route '/robots.txt'
+ */
+        robotsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: robots.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\SeoController::robots
+ * @see app/Http/Controllers/SeoController.php:19
+ * @route '/robots.txt'
+ */
+        robotsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: robots.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    robots.form = robotsForm
+/**
 * @see \App\Http\Controllers\FeedController::feed
- * @see app/Http/Controllers/FeedController.php:14
+ * @see app/Http/Controllers/FeedController.php:15
  * @route '/feed'
  */
 export const feed = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -461,7 +695,7 @@ feed.definition = {
 
 /**
 * @see \App\Http\Controllers\FeedController::feed
- * @see app/Http/Controllers/FeedController.php:14
+ * @see app/Http/Controllers/FeedController.php:15
  * @route '/feed'
  */
 feed.url = (options?: RouteQueryOptions) => {
@@ -470,7 +704,7 @@ feed.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\FeedController::feed
- * @see app/Http/Controllers/FeedController.php:14
+ * @see app/Http/Controllers/FeedController.php:15
  * @route '/feed'
  */
 feed.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -479,7 +713,7 @@ feed.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\FeedController::feed
- * @see app/Http/Controllers/FeedController.php:14
+ * @see app/Http/Controllers/FeedController.php:15
  * @route '/feed'
  */
 feed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -489,7 +723,7 @@ feed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\FeedController::feed
- * @see app/Http/Controllers/FeedController.php:14
+ * @see app/Http/Controllers/FeedController.php:15
  * @route '/feed'
  */
     const feedForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -499,7 +733,7 @@ feed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\FeedController::feed
- * @see app/Http/Controllers/FeedController.php:14
+ * @see app/Http/Controllers/FeedController.php:15
  * @route '/feed'
  */
         feedForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -508,7 +742,7 @@ feed.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\FeedController::feed
- * @see app/Http/Controllers/FeedController.php:14
+ * @see app/Http/Controllers/FeedController.php:15
  * @route '/feed'
  */
         feedForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -602,7 +836,7 @@ rss.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     rss.form = rssForm
 /**
 * @see \App\Http\Controllers\ArchiveController::archive
- * @see app/Http/Controllers/ArchiveController.php:10
+ * @see app/Http/Controllers/ArchiveController.php:15
  * @route '/archive'
  */
 export const archive = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -617,7 +851,7 @@ archive.definition = {
 
 /**
 * @see \App\Http\Controllers\ArchiveController::archive
- * @see app/Http/Controllers/ArchiveController.php:10
+ * @see app/Http/Controllers/ArchiveController.php:15
  * @route '/archive'
  */
 archive.url = (options?: RouteQueryOptions) => {
@@ -626,7 +860,7 @@ archive.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\ArchiveController::archive
- * @see app/Http/Controllers/ArchiveController.php:10
+ * @see app/Http/Controllers/ArchiveController.php:15
  * @route '/archive'
  */
 archive.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -635,7 +869,7 @@ archive.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\ArchiveController::archive
- * @see app/Http/Controllers/ArchiveController.php:10
+ * @see app/Http/Controllers/ArchiveController.php:15
  * @route '/archive'
  */
 archive.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -645,7 +879,7 @@ archive.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\ArchiveController::archive
- * @see app/Http/Controllers/ArchiveController.php:10
+ * @see app/Http/Controllers/ArchiveController.php:15
  * @route '/archive'
  */
     const archiveForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -655,7 +889,7 @@ archive.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\ArchiveController::archive
- * @see app/Http/Controllers/ArchiveController.php:10
+ * @see app/Http/Controllers/ArchiveController.php:15
  * @route '/archive'
  */
         archiveForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -664,7 +898,7 @@ archive.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\ArchiveController::archive
- * @see app/Http/Controllers/ArchiveController.php:10
+ * @see app/Http/Controllers/ArchiveController.php:15
  * @route '/archive'
  */
         archiveForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -679,7 +913,7 @@ archive.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     
     archive.form = archiveForm
 /**
- * @see routes/web.php:43
+ * @see routes/web.php:52
  * @route '/trending'
  */
 export const trending = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -693,7 +927,7 @@ trending.definition = {
 } satisfies RouteDefinition<["get","head"]>
 
 /**
- * @see routes/web.php:43
+ * @see routes/web.php:52
  * @route '/trending'
  */
 trending.url = (options?: RouteQueryOptions) => {
@@ -701,7 +935,7 @@ trending.url = (options?: RouteQueryOptions) => {
 }
 
 /**
- * @see routes/web.php:43
+ * @see routes/web.php:52
  * @route '/trending'
  */
 trending.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -709,7 +943,7 @@ trending.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     method: 'get',
 })
 /**
- * @see routes/web.php:43
+ * @see routes/web.php:52
  * @route '/trending'
  */
 trending.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -718,7 +952,7 @@ trending.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 })
 
     /**
- * @see routes/web.php:43
+ * @see routes/web.php:52
  * @route '/trending'
  */
     const trendingForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -727,7 +961,7 @@ trending.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     })
 
             /**
- * @see routes/web.php:43
+ * @see routes/web.php:52
  * @route '/trending'
  */
         trendingForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -735,7 +969,7 @@ trending.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
             method: 'get',
         })
             /**
- * @see routes/web.php:43
+ * @see routes/web.php:52
  * @route '/trending'
  */
         trendingForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -751,7 +985,7 @@ trending.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     trending.form = trendingForm
 /**
 * @see \App\Http\Controllers\UserDashboardController::dashboard
- * @see app/Http/Controllers/UserDashboardController.php:15
+ * @see app/Http/Controllers/UserDashboardController.php:16
  * @route '/dashboard'
  */
 export const dashboard = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -766,7 +1000,7 @@ dashboard.definition = {
 
 /**
 * @see \App\Http\Controllers\UserDashboardController::dashboard
- * @see app/Http/Controllers/UserDashboardController.php:15
+ * @see app/Http/Controllers/UserDashboardController.php:16
  * @route '/dashboard'
  */
 dashboard.url = (options?: RouteQueryOptions) => {
@@ -775,7 +1009,7 @@ dashboard.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\UserDashboardController::dashboard
- * @see app/Http/Controllers/UserDashboardController.php:15
+ * @see app/Http/Controllers/UserDashboardController.php:16
  * @route '/dashboard'
  */
 dashboard.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -784,7 +1018,7 @@ dashboard.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\UserDashboardController::dashboard
- * @see app/Http/Controllers/UserDashboardController.php:15
+ * @see app/Http/Controllers/UserDashboardController.php:16
  * @route '/dashboard'
  */
 dashboard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -794,7 +1028,7 @@ dashboard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\UserDashboardController::dashboard
- * @see app/Http/Controllers/UserDashboardController.php:15
+ * @see app/Http/Controllers/UserDashboardController.php:16
  * @route '/dashboard'
  */
     const dashboardForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -804,7 +1038,7 @@ dashboard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\UserDashboardController::dashboard
- * @see app/Http/Controllers/UserDashboardController.php:15
+ * @see app/Http/Controllers/UserDashboardController.php:16
  * @route '/dashboard'
  */
         dashboardForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -813,7 +1047,7 @@ dashboard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\UserDashboardController::dashboard
- * @see app/Http/Controllers/UserDashboardController.php:15
+ * @see app/Http/Controllers/UserDashboardController.php:16
  * @route '/dashboard'
  */
         dashboardForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

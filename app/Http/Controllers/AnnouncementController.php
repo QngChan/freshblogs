@@ -7,62 +7,91 @@ use App\Services\WebPushService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class AnnouncementController extends Controller
 {
     public function index(Request $request, WebPushService $webPush): View
     {
-        $announcements = $request->user()->announcements()
-            ->whereNotNull('published_at')
-            ->wherePivotNull('deleted_at')
-            ->where(function ($query): void {
-                $query->whereNull('starts_at')->orWhere('starts_at', '<=', now());
-            })
-            ->where(function ($query): void {
-                $query->whereNull('ends_at')->orWhere('ends_at', '>', now());
-            })
-            ->latest('announcements.published_at')
-            ->paginate(12);
-
         return view('account.notifications', [
-            'announcements' => $announcements,
+            'announcements' => $request->user()->inbox()->latest('announcements.published_at')->paginate(12),
+            'unreadCount' => $request->user()->unreadNotificationsCount(),
             'pushPublicKey' => $webPush->publicKey(),
         ]);
     }
 
+    /**
+     * Bildirimi okundu yapar ve bağlantısına götürür.
+     */
+    public function open(Request $request, Announcement $announcement): RedirectResponse
+    {
+        $this->updateState($request, $announcement, ['read_at' => now()]);
+
+        return $announcement->action_url
+            ? redirect()->away($announcement->action_url)
+            : redirect()->route('notifications.index');
+    }
+
     public function read(Request $request, Announcement $announcement): RedirectResponse
     {
-        abort_unless($request->user()->announcements()->whereKey($announcement->id)->exists(), 404);
-        $announcement->recipients()->updateExistingPivot($request->user()->id, ['read_at' => now()]);
+        $this->updateState($request, $announcement, ['read_at' => now()]);
 
         return back();
     }
 
-    public function unreadCount(Request $request): JsonResponse
+    public function readAll(Request $request): RedirectResponse
     {
-        return response()->json([
-            'count' => $request->user()->announcements()
-                ->wherePivotNull('read_at')
-                ->wherePivotNull('deleted_at')
-                ->whereNotNull('published_at')
-                ->count(),
-        ]);
+        DB::table('announcement_user')
+            ->where('user_id', $request->user()->id)
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+
+        return back()->with('success', 'Tüm bildirimler okundu olarak işaretlendi.');
     }
 
+    public function unreadCount(Request $request): JsonResponse
+    {
+        return response()->json(['count' => $request->user()->unreadNotificationsCount()]);
+    }
+
+    /**
+     * Üst duyuru bandını kapatır. Üyelerde veritabanında, misafirlerde oturumda tutulur.
+     */
     public function dismiss(Request $request, Announcement $announcement): RedirectResponse
     {
-        abort_unless($request->user()->announcements()->whereKey($announcement->id)->exists(), 404);
-        $announcement->recipients()->updateExistingPivot($request->user()->id, ['header_dismissed_at' => now()]);
+        $user = $request->user();
 
-        return back()->with('success', 'Bildirim bandı kapatıldı.');
+        if ($user === null) {
+            $request->session()->push('dismissed_announcements', $announcement->id);
+
+            return back();
+        }
+
+        abort_unless(in_array($announcement->audience_role, [null, 'all', $user->role], true), 404);
+        abort_if($announcement->display_location === 'inbox', 404);
+
+        $announcement->recipients()->syncWithoutDetaching([
+            $user->id => ['header_dismissed_at' => now(), 'read_at' => now()],
+        ]);
+
+        return back();
     }
 
     public function destroy(Request $request, Announcement $announcement): RedirectResponse
     {
-        abort_unless($request->user()->announcements()->whereKey($announcement->id)->exists(), 404);
-        $announcement->recipients()->updateExistingPivot($request->user()->id, ['deleted_at' => now()]);
+        $this->updateState($request, $announcement, ['deleted_at' => now()]);
 
         return back()->with('success', 'Bildirim kaldırıldı.');
+    }
+
+    /**
+     * @param  array<string, mixed>  $values
+     */
+    private function updateState(Request $request, Announcement $announcement, array $values): void
+    {
+        abort_unless($request->user()->inbox()->whereKey($announcement->id)->exists(), 404);
+
+        $announcement->recipients()->updateExistingPivot($request->user()->id, $values);
     }
 }

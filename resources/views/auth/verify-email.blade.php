@@ -5,20 +5,23 @@
 @section('content')
     <main class="fb-simple-page">
         <section class="fb-simple-panel">
-            <span class="fb-mono-label">HESAP / DOĞRULAMA</span>
-            <h1>E-posta adresini doğrula.</h1>
-            <p>Hesabını ve güvenlik ayarlarını kullanabilmek için e-posta adresine gönderdiğimiz bağlantıyı aç.</p>
+            <h1>E-posta adresini doğrula</h1>
+            <p>Güvenlik ayarlarını kullanabilmek için <strong>{{ auth()->user()->email }}</strong> adresine gönderdiğimiz bağlantıyı aç. Okumaya ve yazmaya şimdiden devam edebilirsin.</p>
             @if ($status === 'verification-link-sent')
                 <p class="fb-status" role="status">Yeni doğrulama bağlantısı gönderildi.</p>
             @endif
             <form method="POST" action="{{ route('verification.send') }}" class="fb-form">
                 @csrf
-                <button type="submit" class="fb-submit">Doğrulama bağlantısını gönder <span aria-hidden="true">↗</span></button>
+                <button type="submit" class="fb-submit">Bağlantıyı yeniden gönder</button>
             </form>
-            <form method="POST" action="{{ route('logout') }}" class="mt-4">
-                @csrf
-                <button type="submit" class="fb-inline-link text-sm">Çıkış yap</button>
-            </form>
+            @if (app()->isLocal() && config('mail.default') === 'log')
+                <div class="fb-local-note">
+                    <span class="fb-label">Yerel kurulum</span>
+                    <p>Bu bilgisayarda e-posta sunucusu yok; iletiler <code>storage/logs/laravel.log</code> dosyasına yazılır. Bağlantıyı oradan açabilir veya doğrulamayı buradan tamamlayabilirsin.</p>
+                    <form method="POST" action="{{ route('verification.local') }}">@csrf<button type="submit" class="fb-button">E-postamı şimdi doğrula</button></form>
+                </div>
+            @endif
+            <p class="fb-auth-alt"><a href="{{ route('dashboard') }}" class="fb-inline-link">Şimdilik geç</a></p>
         </section>
     </main>
 @endsection

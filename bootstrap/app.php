@@ -3,8 +3,9 @@
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureContentManager;
 use App\Http\Middleware\EnsureNotInMaintenance;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\HandleAppearance;
-use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\TrackPageVisit;
 use App\Models\ExceptionLog;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -26,10 +27,11 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->web(append: [
+            EnsureUserIsActive::class,
             EnsureNotInMaintenance::class,
             HandleAppearance::class,
-            HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
+            TrackPageVisit::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
@@ -50,8 +52,8 @@ return Application::configure(basePath: dirname(__DIR__))
                     'user_name' => $user?->name,
                     'user_email' => $user?->email,
                     'ip_address' => $request->ip(),
-                    'user_agent' => $request->userAgent(),
-                    'accept_language' => $request->header('Accept-Language'),
+                    'user_agent' => mb_substr((string) $request->userAgent(), 0, 1000),
+                    'accept_language' => mb_substr((string) $request->header('Accept-Language'), 0, 255),
                     'referer' => $request->header('Referer'),
                     'route_name' => $request->route()?->getName(),
                     'environment' => app()->environment(),

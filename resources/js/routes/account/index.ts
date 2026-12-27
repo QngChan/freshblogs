@@ -80,7 +80,7 @@ exportMethod.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     exportMethod.form = exportMethodForm
 /**
 * @see \App\Http\Controllers\SessionManagementController::sessions
- * @see app/Http/Controllers/SessionManagementController.php:12
+ * @see app/Http/Controllers/SessionManagementController.php:13
  * @route '/account/sessions'
  */
 export const sessions = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -95,7 +95,7 @@ sessions.definition = {
 
 /**
 * @see \App\Http\Controllers\SessionManagementController::sessions
- * @see app/Http/Controllers/SessionManagementController.php:12
+ * @see app/Http/Controllers/SessionManagementController.php:13
  * @route '/account/sessions'
  */
 sessions.url = (options?: RouteQueryOptions) => {
@@ -104,7 +104,7 @@ sessions.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\SessionManagementController::sessions
- * @see app/Http/Controllers/SessionManagementController.php:12
+ * @see app/Http/Controllers/SessionManagementController.php:13
  * @route '/account/sessions'
  */
 sessions.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -113,7 +113,7 @@ sessions.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\SessionManagementController::sessions
- * @see app/Http/Controllers/SessionManagementController.php:12
+ * @see app/Http/Controllers/SessionManagementController.php:13
  * @route '/account/sessions'
  */
 sessions.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -123,7 +123,7 @@ sessions.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\SessionManagementController::sessions
- * @see app/Http/Controllers/SessionManagementController.php:12
+ * @see app/Http/Controllers/SessionManagementController.php:13
  * @route '/account/sessions'
  */
     const sessionsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -133,7 +133,7 @@ sessions.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\SessionManagementController::sessions
- * @see app/Http/Controllers/SessionManagementController.php:12
+ * @see app/Http/Controllers/SessionManagementController.php:13
  * @route '/account/sessions'
  */
         sessionsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -142,7 +142,7 @@ sessions.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\SessionManagementController::sessions
- * @see app/Http/Controllers/SessionManagementController.php:12
+ * @see app/Http/Controllers/SessionManagementController.php:13
  * @route '/account/sessions'
  */
         sessionsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -158,7 +158,7 @@ sessions.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     sessions.form = sessionsForm
 /**
 * @see \App\Http\Controllers\CommentController::comments
- * @see app/Http/Controllers/CommentController.php:144
+ * @see app/Http/Controllers/CommentController.php:158
  * @route '/account/comments'
  */
 export const comments = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -173,7 +173,7 @@ comments.definition = {
 
 /**
 * @see \App\Http\Controllers\CommentController::comments
- * @see app/Http/Controllers/CommentController.php:144
+ * @see app/Http/Controllers/CommentController.php:158
  * @route '/account/comments'
  */
 comments.url = (options?: RouteQueryOptions) => {
@@ -182,7 +182,7 @@ comments.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CommentController::comments
- * @see app/Http/Controllers/CommentController.php:144
+ * @see app/Http/Controllers/CommentController.php:158
  * @route '/account/comments'
  */
 comments.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -191,7 +191,7 @@ comments.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\CommentController::comments
- * @see app/Http/Controllers/CommentController.php:144
+ * @see app/Http/Controllers/CommentController.php:158
  * @route '/account/comments'
  */
 comments.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -201,7 +201,7 @@ comments.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\CommentController::comments
- * @see app/Http/Controllers/CommentController.php:144
+ * @see app/Http/Controllers/CommentController.php:158
  * @route '/account/comments'
  */
     const commentsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -211,7 +211,7 @@ comments.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\CommentController::comments
- * @see app/Http/Controllers/CommentController.php:144
+ * @see app/Http/Controllers/CommentController.php:158
  * @route '/account/comments'
  */
         commentsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -220,7 +220,7 @@ comments.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\CommentController::comments
- * @see app/Http/Controllers/CommentController.php:144
+ * @see app/Http/Controllers/CommentController.php:158
  * @route '/account/comments'
  */
         commentsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -236,7 +236,7 @@ comments.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     comments.form = commentsForm
 /**
 * @see \App\Http\Controllers\ContactMessageController::messages
- * @see app/Http/Controllers/ContactMessageController.php:28
+ * @see app/Http/Controllers/ContactMessageController.php:44
  * @route '/account/messages'
  */
 export const messages = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -251,7 +251,7 @@ messages.definition = {
 
 /**
 * @see \App\Http\Controllers\ContactMessageController::messages
- * @see app/Http/Controllers/ContactMessageController.php:28
+ * @see app/Http/Controllers/ContactMessageController.php:44
  * @route '/account/messages'
  */
 messages.url = (options?: RouteQueryOptions) => {
@@ -260,7 +260,7 @@ messages.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\ContactMessageController::messages
- * @see app/Http/Controllers/ContactMessageController.php:28
+ * @see app/Http/Controllers/ContactMessageController.php:44
  * @route '/account/messages'
  */
 messages.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -269,7 +269,7 @@ messages.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\ContactMessageController::messages
- * @see app/Http/Controllers/ContactMessageController.php:28
+ * @see app/Http/Controllers/ContactMessageController.php:44
  * @route '/account/messages'
  */
 messages.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -279,7 +279,7 @@ messages.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\ContactMessageController::messages
- * @see app/Http/Controllers/ContactMessageController.php:28
+ * @see app/Http/Controllers/ContactMessageController.php:44
  * @route '/account/messages'
  */
     const messagesForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -289,7 +289,7 @@ messages.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\ContactMessageController::messages
- * @see app/Http/Controllers/ContactMessageController.php:28
+ * @see app/Http/Controllers/ContactMessageController.php:44
  * @route '/account/messages'
  */
         messagesForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -298,7 +298,7 @@ messages.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\ContactMessageController::messages
- * @see app/Http/Controllers/ContactMessageController.php:28
+ * @see app/Http/Controllers/ContactMessageController.php:44
  * @route '/account/messages'
  */
         messagesForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
