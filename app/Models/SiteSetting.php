@@ -41,7 +41,11 @@ class SiteSetting extends Model
             ['key' => $key],
             ['value' => is_bool($value) ? ($value ? '1' : '0') : (string) $value, 'type' => $type],
         );
-        Cache::forget(self::CACHE_KEY);
+        if ($key === 'maintenance_mode') {
+            Cache::flush();
+        } else {
+            Cache::forget(self::CACHE_KEY);
+        }
 
         return $setting;
     }
