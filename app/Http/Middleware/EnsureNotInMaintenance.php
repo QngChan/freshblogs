@@ -9,10 +9,10 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsureNotInMaintenance
 {
-    /** Bakımda da açık kalan yollar: yönetim paneli ve giriş akışı. */
+    /** Bakımda da açık kalan yollar: yönetim paneli, giriş akışı ve bakım sayfası. */
     private const ALLOWED_PATHS = [
         'admin', 'admin/*', 'login', 'logout', 'two-factor-challenge', 'passkeys/login', 'passkeys/login/*',
-        'forgot-password', 'reset-password', 'reset-password/*', 'impersonation',
+        'forgot-password', 'reset-password', 'reset-password/*', 'impersonation', 'maintenance',
     ];
 
     public function handle(Request $request, Closure $next): Response
@@ -23,10 +23,11 @@ class EnsureNotInMaintenance
             return $next($request);
         }
 
-        $response = $request->expectsJson()
-            ? response()->json(['message' => 'Site şu anda bakımda.'], 503)
-            : response()->view('errors.maintenance', status: 503);
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'Site şu anda bakımda.'], 503)
+                ->header('Retry-After', '3600');
+        }
 
-        return $response->header('Retry-After', '3600');
+        return redirect()->route('maintenance');
     }
 }

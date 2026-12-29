@@ -27,18 +27,19 @@ it('publishes announcements to every user', function () {
     $this->actingAs($recipient)->get('/notifications')->assertOk()->assertSee('Fresh Blogs güncellemesi');
 });
 
-it('blocks visitors with 503 during maintenance while keeping admin and login access', function () {
-    $admin = User::factory()->create(['role' => 'admin']);
-    SiteSetting::set('maintenance_mode', true, 'boolean');
+    it('blocks visitors with redirect to maintenance page during maintenance while keeping admin and login access', function () {
+        $admin = User::factory()->create(['role' => 'admin']);
+        SiteSetting::set('maintenance_mode', true, 'boolean');
 
-    $this->get('/feed')->assertStatus(503)->assertHeader('Retry-After')->assertSee('Birazdan yeniden buradayız');
-    $this->getJson('/feed')->assertStatus(503)->assertJsonStructure(['message']);
-    $this->get('/login')->assertOk();
-    $this->get('/admin')->assertRedirect('/login');
-    $this->actingAs(User::factory()->create())->get('/feed')->assertStatus(503)->assertSee('Çıkış yap');
-    $this->actingAs($admin)->get('/admin')->assertOk()->assertSee('Bakım modu açık');
-    $this->actingAs($admin)->get('/feed')->assertOk();
-});
+        $this->get('/feed')->assertRedirect(route('maintenance'));
+        $this->get(route('maintenance'))->assertStatus(503)->assertHeader('Retry-After')->assertSee('Birazdan yeniden buradayız');
+        $this->getJson('/feed')->assertStatus(503)->assertJsonStructure(['message']);
+        $this->get('/login')->assertOk();
+        $this->get('/admin')->assertRedirect('/login');
+        $this->actingAs(User::factory()->create())->get('/feed')->assertRedirect(route('maintenance'));
+        $this->actingAs($admin)->get('/admin')->assertOk()->assertSee('Bakım modu açık');
+        $this->actingAs($admin)->get('/feed')->assertOk();
+    });
 
 it('lets an administrator finish the two factor challenge during maintenance', function () {
     $admin = User::factory()->create([
