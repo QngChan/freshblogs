@@ -6,7 +6,7 @@
     <main class="fb-page">
         <header class="fb-page-header">
             <div><h1 class="fb-page-title">Merhaba, {{ $user->name }}.</h1><p class="fb-page-lede">Yazıların, bildirimlerin ve mesajların burada.</p></div>
-            <div class="flex flex-wrap gap-2"><a href="{{ route('feed') }}" class="fb-button">Yazıları oku</a><a href="{{ route('posts.create') }}" class="fb-button fb-button-primary">Yeni yazı</a></div>
+            <div class="flex flex-wrap gap-2"><a href="{{ route('home') }}" class="fb-button">Ana sayfaya dön</a><a href="{{ route('feed') }}" class="fb-button">Yazıları oku</a><a href="{{ route('posts.create') }}" class="fb-button fb-button-primary">Yeni yazı</a></div>
         </header>
 
         <div class="fb-stat-grid">
