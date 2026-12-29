@@ -9,10 +9,11 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsureNotInMaintenance
 {
-    /** Bakımda da açık kalan yollar: yönetim paneli, giriş akışı ve bakım sayfası. */
+    /** Bakımda da açık kalan yollar: yönetim paneli, giriş akışı, bakım sayfası ve public SEO/feed endpointleri. */
     private const ALLOWED_PATHS = [
         'admin', 'admin/*', 'login', 'logout', 'two-factor-challenge', 'passkeys/login', 'passkeys/login/*',
         'forgot-password', 'reset-password', 'reset-password/*', 'impersonation', 'maintenance',
+        'rss.xml', 'sitemap.xml', 'robots.txt',
     ];
 
     public function handle(Request $request, Closure $next): Response
