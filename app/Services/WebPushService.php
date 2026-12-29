@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Announcement;
 use App\Models\WebPushSubscription;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Minishlink\WebPush\Subscription;
@@ -41,32 +42,34 @@ class WebPushService
             return false;
         }
 
-        // Kuyruk ile zamanlayıcı aynı anda çalışırsa yalnızca ilk gelen gönderir.
-        $claimed = Announcement::query()
-            ->whereKey($announcement->id)
-            ->whereNull('push_sent_at')
-            ->update(['push_sent_at' => now()]);
-
-        if ($claimed === 0) {
+        // Aynı duyurunun eşzamanlı iki kez gönderilmesini engeller.
+        $lockKey = "webpush:announcement:{$announcement->id}";
+        if (! Cache::add($lockKey, true, 300)) {
             return false;
         }
 
-        $subscriptions = WebPushSubscription::query()
-            ->whereIn('user_id', $announcement->recipients()->whereNull('suspended_at')->select('users.id'))
-            ->get();
-        [$sentCount, $errors] = $this->deliver($subscriptions, [
-            'title' => $announcement->title,
-            'body' => Str::limit($announcement->body, 300),
-            'url' => $announcement->action_url ?: route('notifications.index', absolute: false),
-            'type' => $announcement->type,
-        ]);
+        try {
+            $subscriptions = WebPushSubscription::query()
+                ->whereIn('user_id', $announcement->recipients()->whereNull('suspended_at')->select('users.id'))
+                ->get();
+            [$sentCount, $errors] = $this->deliver($subscriptions, [
+                'title' => $announcement->title,
+                'body' => Str::limit($announcement->body, 300),
+                'url' => $announcement->action_url ?: route('notifications.index', absolute: false),
+                'type' => $announcement->type,
+            ]);
 
-        $announcement->update([
-            'push_success_count' => $sentCount,
-            'push_failure_count' => count($errors),
-            'push_error' => $errors === [] ? null : Str::limit($errors[0], 480),
-        ]);
-        $announcement->refresh();
+            // Teslimattan sonra işaretlenir: başarısızsa tekrar denenebilir.
+            $announcement->update([
+                'push_sent_at' => now(),
+                'push_success_count' => $sentCount,
+                'push_failure_count' => count($errors),
+                'push_error' => $errors === [] ? null : Str::limit($errors[0], 480),
+            ]);
+            $announcement->refresh();
+        } finally {
+            Cache::forget($lockKey);
+        }
 
         return true;
     }
