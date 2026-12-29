@@ -17,6 +17,7 @@ class MaintenancePageController extends Controller
             return redirect()->route('home');
         }
 
-        return response()->view('errors.maintenance', status: 503);
+        return response()->view('errors.maintenance', status: 503)
+            ->header('Retry-After', '3600');
     }
 }
